@@ -1,0 +1,17 @@
+{{- /* 小红书首页主体（partial 分发风格体）
+     入参契约（由 home.html 根级传入）：dict "page" . "pager" $pager
+     - 只按分页结果渲染当前页卡片；
+     - 网格打 data-infinite-grid 功能标记（无限滚动追加目标，视觉仍由本风格控制）；
+     - 分页组件由共享功能 partial 输出（无 JS 时页码链接可直接跳转）。
+     左侧主导航已在 baseof 容器外常驻渲染，此处不再包含。 */}}
+{{- $pager := .pager }}
+<div class="xhs-layout">
+  <section>
+    <div class="xhs-grid" data-infinite-grid>
+      {{- range $pager.Pages }}
+        {{ partial "cards/card-xhs.html" . }}
+      {{- end }}
+    </div>
+    {{ partial "pagination.html" $pager }}
+  </section>
+</div>

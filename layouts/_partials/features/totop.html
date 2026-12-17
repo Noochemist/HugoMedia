@@ -1,0 +1,11 @@
+{{- /* features/totop.html — 文章回顶部按钮（窄屏专属，随 prevNext 功能家族一并开关）。
+      仅窄屏（≤768px）显示：页面右下角、固定页脚上方的半透明圆形上箭头，样式与上下篇圆钮一致；
+      点正文中央区域进入极简阅读（body.chrome-hidden）→ 页脚/上下篇/顶栏滑出隐藏，
+      本按钮下移至屏幕最底部占据页脚原位置；点击平滑回顶。
+      i18n 键：toTop。 */}}
+{{- if site.Params.features.prevNext }}
+<button type="button" class="page-totop" data-totop
+        aria-label="{{ i18n "toTop" | default "回到顶部" }}">
+  {{- with resources.Get "icons/features/chevron-up.svg" }}<span class="page-totop__ico" aria-hidden="true">{{ .Content | safeHTML }}</span>{{ end }}
+</button>
+{{- end }}

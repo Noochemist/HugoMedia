@@ -1,0 +1,68 @@
+/* Phase 3 · features/syntax.css — 代码块增强与复制按钮
+   Chroma 语法着色通过 markup.highlight style 生成，无需此处；
+   此处负责代码块外壳、语言标签与复制按钮的视觉。 */
+.highlight {
+  position: relative;
+  margin: var(--space-6) 0;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--color-surface);
+}
+
+.highlight pre {
+  margin: 0;
+  padding: var(--space-4) var(--space-6);
+  overflow-x: auto;
+}
+
+/* Hugo highlight 输出自带内层 <div class="highlight">（render-codeblock 外层再包一层），
+   仅作内容容器：平整掉外壳样式，避免与外层叠加出边框/圆角/背景重影（双层标题栏场景
+   由 code-copy.js 跳过嵌套注入相关，见代码块渲染钩子注释）。 */
+.highlight > .highlight {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+}
+
+/* 语言标签（由 render-codeblock.html 直出）：占普通文档流，位于内层代码
+   容器之前，两者物理上不重叠，标题栏不会被后绘制的 pre 覆盖“消失”。 */
+.codeblock-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-1) var(--space-3);
+  background: var(--color-line);
+  color: var(--color-fg-soft);
+  font-size: var(--text-xs);
+  font-family: var(--font-code);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* 复制按钮 */
+.code-copy {
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: var(--text-xs);
+  font-family: var(--font-nav);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  text-transform: none;
+  letter-spacing: 0;
+  transition: background var(--duration) var(--ease), color var(--duration) var(--ease);
+}
+.code-copy:hover {
+  background: var(--color-muted);
+  color: var(--color-canvas);
+}
+.code-copy.copied {
+  color: #2fbf4f;
+}
+.code-copy.copied::after {
+  content: ' ✓';
+}

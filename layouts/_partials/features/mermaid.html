@@ -1,0 +1,59 @@
+{{- /* features/mermaid.html — Mermaid 图表，客户端渲染、按需加载。
+     不再全站无条件注入：loader 扫描到 .highlight[data-lang="mermaid"] 才动态
+     appendChild 注入本地打包的 mermaid-build.js（esbuild 产物，替代 unpkg CDN）。
+     动态注入天然避开 swup「容器内 <script> 不执行」限制；
+     DOMContentLoaded 首扫 + theme:content-replaced 随 SPA 换页重扫。 */}}
+{{- $on := site.Params.features.mermaid | default false }}
+{{- if $on }}
+{{- $jsOpts := dict
+  "minify" (cond hugo.IsDevelopment false true)
+  "sourceMap" (cond hugo.IsDevelopment "linked" "none")
+}}
+{{- $mermaidJs := "" }}
+{{- with resources.Get "js/vendor/mermaid-build.js" }}
+  {{- with . | js.Build $jsOpts }}{{ $mermaidJs = .RelPermalink }}{{ end }}
+{{- end }}
+<script>
+(function () {
+  var JS = '{{ $mermaidJs | safeJS }}';
+  var loaded = false;
+  var LANG = 'mermaid';
+  function hasMermaid() {
+    return !!document.querySelector('.highlight[data-lang="' + LANG + '"]');
+  }
+  // 从“highlight 代码块”里挑出 mermaid 源码块，替换为 mermaid 容器
+  function renderAll() {
+    if (!window.mermaid) return;
+    document.querySelectorAll('.highlight[data-lang="' + LANG + '"] pre > code')
+      .forEach(function (code) {
+        var outer = code.closest('.highlight');
+        if (!outer || outer.__rendered) return;
+        var box = document.createElement('div');
+        box.className = 'mermaid';
+        box.textContent = code.textContent;
+        outer.replaceWith(box);
+        outer.__rendered = true;
+        mermaid.initialize({ startOnLoad: false, securityLevel: 'loose' });
+        mermaid.run({ nodes: [box] });
+      });
+  }
+  function load() {
+    loaded = true;
+    var s = document.createElement('script');
+    s.src = JS;
+    s.onload = function () { setTimeout(renderAll, 0); };
+    s.onerror = function () { loaded = false; };
+    document.head.appendChild(s);
+  }
+  function ensure() {
+    if (!hasMermaid()) return;
+    if (loaded) { renderAll(); } else { load(); }
+  }
+  function scan() { setTimeout(ensure, 0); }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', scan);
+  } else { scan(); }
+  document.addEventListener('theme:content-replaced', scan);
+})();
+</script>
+{{- end }}

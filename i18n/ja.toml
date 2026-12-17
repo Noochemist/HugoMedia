@@ -1,0 +1,102 @@
+# 日本語（日本語）翻訳 · HugoMedia テーマ既定 i18n
+# メニュー / UI の翻訳。必要に応じて exampleSite/i18n/ で上書き。
+
+# ── ナビゲーションメニュー（menu.main の name キー）──
+[home]
+  other = "ホーム"
+[posts]
+  other = "記事"
+[about]
+  other = "このブログについて"
+[coding]
+  other = "コーディング"
+[recommends]
+  other = "おすすめ"
+[projects]
+  other = "プロジェクト"
+[collections]
+  other = "コレクション"
+[collects]
+  other = "コレクション"
+[tags]
+  other = "タグ"
+
+# ── 共通 UI ──
+[languageSwitch]
+  other = "言語切替"
+[skipToContent]
+  other = "本文へスキップ"
+[searchPlaceholder]
+  other = "検索"
+[searchLabel]
+  other = "サイト内検索"
+[toggleTheme]
+  other = "ライト/ダーク切り替え"
+[toggleView]
+  other = "グリッド/リスト表示切り替え"
+[toc]
+  other = "目次"
+[tocExpandAll]
+  other = "すべての見出しを展開"
+[tocCollapseAll]
+  other = "すべての見出しを折りたたむ"
+[minutes]
+  other = "分"
+[readingTime]
+  other = "読了"
+[words]
+  other = "語"
+[email]
+  other = "メール"
+[browserNoVideo]
+  other = "お使いのブラウザは動画を再生できません"
+[browserNoAudio]
+  other = "お使いのブラウザは音声を再生できません"
+
+# ── 共有モジュール ──
+[share]
+  other = "シェア"
+[shareTo]
+  other = "シェア先"
+[shareNative]
+  other = "その他"
+[shareNativeUnsupported]
+  other = "システム共有を利用できません。リンクをコピーしました"
+[share_twitter]
+  other = "Twitter"
+[share_facebook]
+  other = "Facebook"
+[share_qq]
+  other = "QQ"
+[share_telegram]
+  other = "Telegram"
+[share_linkedin]
+  other = "LinkedIn"
+[share_whatsapp]
+  other = "WhatsApp"
+[share_reddit]
+  other = "Reddit"
+[share_email]
+  other = "メール"
+[share_xiaohongshu]
+  other = "Xiaohongshu"
+[share_zhihu]
+  other = "Zhihu"
+[share_weibo]
+  other = "Weibo"
+[share_wechat]
+  other = "WeChat"
+[share_x]
+  other = "X"
+[share_mastodon]
+  other = "Mastodon"
+[shareCopied]
+  other = "リンクをコピーしました"
+[prevNext]
+  other = "前の記事 / 次の記事"
+[prevPost]
+  other = "前の記事"
+[nextPost]
+  other = "次の記事"
+[toTop]
+  other = "トップへ戻る"

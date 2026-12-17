@@ -1,0 +1,9 @@
+{{- /* page/breadcrumb-chain.html 递归收集从首页到当前页的祖先链
+     返回 [首页, 一级section, ..., 最近上级, 当前页] 的有序 slice。
+     递归终止：首页的 .Parent 为 nil。 */}}
+{{- $result := slice }}
+{{- with .Parent }}
+  {{- $result = partial "page/breadcrumb-chain.html" . }}
+{{- end }}
+{{- $result = $result | append . }}
+{{- return $result }}

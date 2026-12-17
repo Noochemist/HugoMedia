@@ -1,0 +1,48 @@
+{{- /* 小红书详情页主体：目录固定正文左侧、评论置于正文底部（partial 分发风格体）。
+     KaTeX/Mermaid 脚本已迁移至 head.html 全站注入（SPA 容器内脚本不会执行），此处不再引入。 */}}
+{{- $author := site.Params.author | default dict }}
+{{- $siteAuthorName := $author.name | default site.Title }}
+{{- $pageAuthor := .Params.author }}
+{{- $authorName := $siteAuthorName }}
+{{- if reflect.IsMap $pageAuthor }}{{ $authorName = $pageAuthor.name | default $siteAuthorName }}{{ else if $pageAuthor }}{{ $authorName = $pageAuthor }}{{ end }}
+<article class="xhs-article">
+  {{- /* 左侧悬浮栏（目录+文章标签）：仅当二者任一存在才输出，空则整体塌陷避免留白；
+       内容复用 page/page-sidebar-xhs.html；窄屏（≤768px）时本 <aside> 隐藏，
+       目录+标签改由顶栏汉堡按钮 → 下方 .xhs-sidenav-page 抽屉收纳 */}}
+{{- $tocOn := and site.Params.features.toc (ne .Params.toc false) }}
+{{- $toc := "" }}
+{{- if $tocOn }}{{ $toc = .TableOfContents }}{{ end }}
+{{- $tags := .GetTerms "tags" }}
+{{- if or $toc $tags }}
+  <aside class="xhs-toc toc-frame" data-pagefind-ignore>
+    {{- partial "page/page-sidebar-xhs.html" . }}
+  </aside>
+{{- end }}
+  {{- /* 仅索引正文内容：Pagefind 只抓 data-pagefind-body，排除导航/页脚/目录/评论 */}}
+  <div class="xhs-content" data-pagefind-body>
+    <h1 class="xhs-title-lg" data-pagefind-title>{{ .Title }}</h1>
+    <p class="xhs-postmeta">
+      <span class="xhs-avatar">{{ substr $authorName 0 1 }}</span>
+      {{ $authorName }} · {{ .Date | time.Format ":date_long" }}
+      {{- if site.Params.features.readingTime }} · {{ partial "features/reading.html" . | chomp }}{{ end }}
+    </p>
+    <div class="xhs-copy">{{ .Content }}</div>
+  </div>
+  {{- /* 评论区：跟随主列置于正文底部，Pagefind 不索引 */}}
+  <section class="xhs-comments" data-pagefind-ignore aria-label="评论">
+    <h3>评论</h3>
+    {{- partial "features/comments.html" . }}
+  </section>
+  {{- /* 窄屏汉堡抽屉：与顶栏汉堡按钮（data-nav-drawer-toggle，aria-controls=xhs-sidenav）联动。
+        桌面（>768px）隐藏仅由左侧栏承担；≤768px 时正文左栏隐藏，
+        目录+标签收进本抽屉（复用 .xhs-sidenav 的抽屉交互契约，id 与导航抽屉一致，
+        home/section 的导航侧栏与页面抽屉互斥出现，不会 id 冲突） */}}
+  {{- if or $toc $tags }}
+    <aside id="xhs-sidenav" class="xhs-sidenav xhs-sidenav-page toc-frame" data-pagefind-ignore aria-label="{{ i18n "tags" | default "目录与标签" }}">
+      {{- partial "page/page-sidebar-xhs.html" . }}
+    </aside>
+  {{- end }}
+</article>
+{{- /* 上下篇导航：宽屏固定下方左右角标；窄屏中央左右边缘半透明箭头（prevNext 功能）；回顶部按钮同家族（窄屏专属） */}}
+{{- partial "features/prevnext.html" . }}
+{{- partial "features/totop.html" . }}

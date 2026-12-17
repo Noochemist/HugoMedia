@@ -1,0 +1,27 @@
+{{/* _markup/render-table.html 表格渲染钩子（Hugo v0.14x+）
+   窄屏下 Markdown 表格过宽会被窗口截断——包一层 .table-scroll 供横向滑动
+   （触屏手指原生拖动，桌面联 Shift 滚轮）。.THead/.TBody 为结构化行/单元格，
+   按 GFM 语义重建 <table>；.Attributes 透传 Markdown 属性到容器。 */}}
+<div class="table-scroll"{{- range $k, $v := .Attributes }}
+  {{- if $v }}{{ printf " %s=%q" $k $v | safeHTMLAttr }}{{ end }}{{ end }}>
+  <table>
+    <thead>
+      {{- range .THead }}
+      <tr>
+        {{- range . }}
+        <th{{- with .Alignment }} style="text-align: {{ . }}"{{- end }}>{{ .Text }}</th>
+        {{- end }}
+      </tr>
+      {{- end }}
+    </thead>
+    <tbody>
+      {{- range .TBody }}
+      <tr>
+        {{- range . }}
+        <td{{- with .Alignment }} style="text-align: {{ . }}"{{- end }}>{{ .Text }}</td>
+        {{- end }}
+      </tr>
+      {{- end }}
+    </tbody>
+  </table>
+</div>

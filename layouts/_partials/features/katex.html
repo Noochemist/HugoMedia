@@ -1,0 +1,60 @@
+{{- /* features/katex.html — 数学公式 KaTeX，客户端渲染、按需加载。
+     不再全站无条件注入：轻量 loader 检测正文是否含公式（$$），出现才动态
+     appendChild 注入本地打包的 katex-build.js + katex.min.css（资源路径由模板
+     注入）。动态注入天然避开 swup「容器内 <script> 不执行」限制；
+     DOMContentLoaded 首扫 + theme:content-replaced 随 SPA 换页重扫。
+     KaTeX 由 esbuild (js.Build) 本地打包，替代 unpkg CDN，摆脱跨境网络依赖。 */}}
+{{- $mathOn := site.Params.features.math | default false }}
+{{- if $mathOn }}
+{{- $jsOpts := dict
+  "minify" (cond hugo.IsDevelopment false true)
+  "sourceMap" (cond hugo.IsDevelopment "linked" "none")
+}}
+{{- $katexJs := "" }}
+{{- with resources.Get "js/vendor/katex-build.js" }}
+  {{- with . | js.Build $jsOpts }}{{ $katexJs = .RelPermalink }}{{ end }}
+{{- end }}
+<script>
+(function () {
+  var CSS = '{{ "katex/katex.min.css" | relURL | safeJS }}';
+  var JS = '{{ $katexJs | safeJS }}';
+  var loaded = false;
+  // 检测正文是否含公式；双美元 $$ 对正文足够可靠（缺席即无公式，跳过整个注入链）
+  function hasMath() {
+    var el = document.getElementById('main-content');
+    return !!(el && /\$\$/.test(el.textContent || ''));
+  }
+  function render() {
+    if (!window.renderMathInElement || !window.katex) return;
+    var root = document.getElementById('main-content') || document.body;
+    renderMathInElement(root, {
+      delimiters: [
+        { left: '$$', right: '$$', display: true },
+        { left: '$', right: '$', display: false },
+      ],
+      throwOnError: false,
+    });
+  }
+  function load() {
+    loaded = true;
+    var link = document.createElement('link');
+    link.rel = 'stylesheet'; link.href = CSS;
+    document.head.appendChild(link);
+    var s = document.createElement('script');
+    s.src = JS;
+    s.onload = render;
+    s.onerror = function () { loaded = false; };
+    document.head.appendChild(s);
+  }
+  function ensure() {
+    if (!hasMath()) return;
+    if (loaded) { render(); } else { load(); }
+  }
+  function scan() { setTimeout(ensure, 0); }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', scan);
+  } else { scan(); }
+  document.addEventListener('theme:content-replaced', scan);
+})();
+</script>
+{{- end }}

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="{{ site.Language.Locale }}" dir="{{ or site.Language.Direction `ltr` }}"
+      data-features="{{ partialCached "features-enabled.html" . }}"
+      data-config='{{ partialCached "features-config.html" . }}'{{ if not .IsPage }} data-pagefind-ignore{{ end }}>
+<head>
+  {{ partial "head.html" . }}
+</head>
+<body class="style-{{ site.Params.style | default "xhs" }} {{ block "body-state" . }}{{ if .IsPage }}is-page{{ else }}is-list{{ end }}{{ end }}">
+  {{- /* 无障碍 (3.13)：跳转到主内容链接 */}}
+  <a class="skip-link" href="#main-content">{{ i18n "skipToContent" | default "跳到主要内容" }}</a>
+  {{- /* 悬浮特性挂载到整页面壳的 header，以整页为活动容器才能整页悬浮；风格导航自身不重复挂载。 */}}
+  <header data-floating-nav>
+    {{ partial "header.html" . }}
+  </header>
+  {{- /* 左侧主导航常驻（容器外，swup 换页不重建，§7.17 常驻模式）：
+       全站渲染保证 SPA 从文章页切回列表页时 DOM 在；显隐由 body.is-page / is-list
+       （服务端直出 + JS 换页同步）控制，active 由 JS 换页后刷新。
+       按风格分发：与 header.html 同以 site.Params.style 为准，未实现风格回退 xhs。 */}}
+  {{- $implemented := slice "xhs" }}
+  {{- $style := site.Params.style | default "xhs" }}
+  {{- if not (in $implemented $style) }}{{ $style = "xhs" }}{{ end }}
+  {{ partial (printf "sidebar-%s.html" $style) . }}
+  <main id="main-content" class="swup-transition-fade">
+    {{ block "main" . }}{{ end }}
+  </main>
+  <footer>
+    {{ partial "footer.html" . }}
+  </footer>
+</body>
+</html>

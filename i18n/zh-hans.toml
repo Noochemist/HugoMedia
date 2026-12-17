@@ -1,0 +1,102 @@
+# 中文（简体）翻译 · HugoMedia 主题默认 i18n
+# 站点可用 exampleSite/i18n/ 同名文件覆盖，无需改动主题。
+
+# ── 导航菜单（menu.main 的 name 引用这些键）──
+[home]
+  other = "首页"
+[posts]
+  other = "文章"
+[about]
+  other = "关于"
+[coding]
+  other = "编程"
+[recommends]
+  other = "推荐"
+[projects]
+  other = "项目"
+[collections]
+  other = "合集"
+[collects]
+  other = "合集"
+[tags]
+  other = "标签"
+
+# ── 通用 UI ──
+[languageSwitch]
+  other = "语言切换"
+[skipToContent]
+  other = "跳到主要内容"
+[searchPlaceholder]
+  other = "搜索"
+[searchLabel]
+  other = "站内搜索"
+[toggleTheme]
+  other = "切换亮/暗模式"
+[toggleView]
+  other = "切换网格/列表视图"
+[toc]
+  other = "目录"
+[tocExpandAll]
+  other = "展开全部子标题"
+[tocCollapseAll]
+  other = "折叠全部子标题"
+[minutes]
+  other = "分钟"
+[readingTime]
+  other = "阅读"
+[words]
+  other = "字"
+[email]
+  other = "邮箱"
+[browserNoVideo]
+  other = "您的浏览器不支持视频元素"
+[browserNoAudio]
+  other = "您的浏览器不支持音频元素"
+
+# ── 分享模块 ──
+[share]
+  other = "分享"
+[shareTo]
+  other = "分享到"
+[shareNative]
+  other = "更多"
+[shareNativeUnsupported]
+  other = "当前环境不支持系统分享，链接已复制"
+[share_twitter]
+  other = "Twitter"
+[share_facebook]
+  other = "Facebook"
+[share_qq]
+  other = "QQ"
+[share_telegram]
+  other = "Telegram"
+[share_linkedin]
+  other = "领英"
+[share_whatsapp]
+  other = "WhatsApp"
+[share_reddit]
+  other = "Reddit"
+[share_email]
+  other = "邮箱"
+[share_xiaohongshu]
+  other = "小红书"
+[share_zhihu]
+  other = "知乎"
+[share_weibo]
+  other = "微博"
+[share_wechat]
+  other = "微信"
+[share_x]
+  other = "X"
+[share_mastodon]
+  other = "Mastodon"
+[shareCopied]
+  other = "链接已复制"
+[prevNext]
+  other = "上一篇 / 下一篇"
+[prevPost]
+  other = "上一篇"
+[nextPost]
+  other = "下一篇"
+[toTop]
+  other = "回到顶部"

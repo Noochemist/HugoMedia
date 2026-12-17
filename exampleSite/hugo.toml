@@ -1,0 +1,86 @@
+baseURL = 'https://example.org/'
+theme = 'HugoMedia'
+defaultContentLanguage = 'zh-hans'
+[pagination]
+  pagerSize = 9
+  path = 'page'
+
+# ── 站点头像（可选）───────────────────────────────
+# 顶部导航最左端的圆形头像（CSS 圆形遮罩自动裁剪），头像右侧为站名。
+# 图片默认放在站点 assets/images/ 目录；省略 avatar 时使用主题内置
+# HugoMedia/assets/images/avatar.jpg。
+# 值不写目录：avatar = "logo.png"     → assets/images/logo.png
+# 也可填写含目录的相对路径：avatar = "brand/logo.png" → assets/brand/logo.png
+[params]
+  # avatar = "logo.png"
+
+# ── 作者卡片 ────────────────────────────────────────────
+  [params.author]
+    name        = "Noochemist"
+    avatar      = "/images/avatar.jpg"
+    bio         = "热爱分享，关注技术、设计与生活"
+    location    = "Earth"
+    email       = "me@example.org"
+
+# 功能开关：仅列出与主题默认不同的值
+[params.features]
+  infiniteScroll = true
+
+[languages]
+  [languages.zh-hans]
+    title      = 'HugoMedia'
+    contentDir = 'content/zh-hans'
+    label      = '中文'
+    weight     = 1
+    [languages.zh-hans.params]
+      shortLabel = '中'   # 语言切换按钮显示的简短标签（省略则为 label）
+  [languages.en]
+    title      = 'HugoMedia'
+    contentDir = 'content/en'
+    label      = 'English'
+    weight     = 2
+    [languages.en.params]
+      shortLabel = 'En'
+  [languages.ja]
+    title      = 'HugoMedia'
+    contentDir = 'content/ja'
+    label      = '日本語'
+    weight     = 3
+    [languages.ja.params]
+      shortLabel = '日'
+  [languages.ko]
+    title      = 'HugoMedia'
+    contentDir = 'content/ko'
+    label      = '한국어'
+    weight     = 4
+    [languages.ko.params]
+      shortLabel = '韩'
+  [languages.vi]
+    title      = 'HugoMedia'
+    contentDir = 'content/vi'
+    label      = 'Tiếng Việt'
+    weight     = 5
+    [languages.vi.params]
+      shortLabel = '越'
+
+# 主题通过 npm 依赖（swup 等）供 Hugo js.Build 打包。
+# Hugo 不合并主题配置中的 [security]，必须在站点配置里显式放行：
+# 此处 themes/HugoMedia 是指向主题根目录的符号链接（位于站点工作目录之外），
+# 故把主题 node_modules 加入 allowread 白名单。
+[security]
+  [security.node]
+    [security.node.permissions]
+      allowread = ['.', '../node_modules']
+
+[params.comments]
+    provider  = "giscus"
+    giscusRepo      = "Noochemist/blog-comments"
+    giscusRepoId    = "R_kgDOV8Xpsw"
+    giscusCategory  = "Announcements"
+    giscusCategoryId = "DIC_kwDOV8Xps84DL_0j"
+    # 多语言评论分立/合并（公共参数，当前仅 giscus 已实现）："off" 各语言评论独立互不串台；"on" 所有语言共享同一份讨论。
+    i18nCommentShare = "off"
+    utterancesRepo  = ""
+    twikooEnvId     = ""
+    walineServerUrl = ""
+    disqusShortname = "your-disqus-shortname"

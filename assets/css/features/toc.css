@@ -1,0 +1,169 @@
+/* Phase 3 · features/toc.css — 文章目录 (Table of Contents)
+   支持 sticky 目录（Medium 风格）与移动端抽屉。 */
+.toc {
+  font-size: var(--text-sm);
+}
+
+.toc__title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: var(--weight-bold);
+  margin-bottom: var(--space-2);
+  color: var(--color-fg);
+}
+/* 标题栏「全部折叠/展开」按钮：与折叠箭头同款三角、半透明弱化；无子级时由 JS 隐藏。
+   flex:1 撑满「目录」文字右侧整片空白作为触发区——鼠标移到箭头右方空白即可悬停/点击 */
+.toc .toc-expand-all {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start; /* 箭头左对齐，紧贴「目录」文字（gap 留间距） */
+  height: 1.4em;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-fg-soft);
+  opacity: 0.55;
+  cursor: pointer;
+  font-size: calc(var(--text-sm) * 0.85);
+  transition:
+    color var(--duration, 0.15s) var(--ease, ease),
+    opacity var(--duration, 0.15s) var(--ease, ease);
+}
+.toc .toc-expand-all::before {
+  content: "";
+  display: block;
+  width: 0;
+  height: 0;
+  border-left: 0.4em solid currentColor;
+  border-top: 0.3em solid transparent;
+  border-bottom: 0.3em solid transparent;
+  transition: transform var(--duration, 0.15s) var(--ease, ease);
+}
+.toc .toc-expand-all[aria-expanded="false"]::before {
+  transform: rotate(90deg);
+}
+.toc .toc-expand-all:hover {
+  color: var(--color-brand);
+  opacity: 1;
+}
+.toc .toc-expand-all[hidden] {
+  display: none;
+}
+
+.toc ul {
+  list-style: none;
+  padding-left: 0;
+  margin-bottom: 0;
+}
+.toc ul ul {
+  padding-left: var(--space-4);
+}
+
+.toc a {
+  display: block;
+  padding: var(--space-1) var(--space-2);
+  /* 统一箭头槽：所有项（无论有无箭头）padding-left 一致，同级文字对齐，
+     箭头按钮 absolute 于槽内（宽≈16.7px < 22px）不遮字；
+     层级感单独由子 ul 的 space-4 缩进承担（见上），父 22px / 子 38px 差 16px */
+  padding-left: calc(var(--space-2) + 1em);
+  color: var(--color-fg-soft);
+  border-left: 2px solid transparent;
+}
+.toc a:hover {
+  color: var(--color-brand);
+  text-decoration: none;
+}
+.toc a.is-active {
+  color: var(--color-brand);
+  border-left-color: var(--color-brand);
+  font-weight: var(--weight-medium);
+}
+
+/* 左缘热区标识变量：值为「目录项 li 左缘 → 页面左缘（目标热区左界）」的水平距离，
+   即箭头热区在其左缘之外还需向左覆盖的宽度。
+   由容器层赋值：窄屏抽屉 .xhs-sidenav = 其左右内边距 space-4；
+   桌面左栏 .xhs-toc = 栏左缘到页面左缘（视口左边界）的整段留白。
+   未赋值时取回退值 0px，热区即箭头槽本身。
+   注意：不能在 .toc 上声明默认值，否则自定义属性就近取值会覆盖容器继承值。 */
+
+/* sticky 目录（由风格层触发，如 [params.styleOptions.<style>].stickyToc / page 上 tocSticky）
+   底部让位固定页脚（--footer-h，如 xhs 固定版权栏），避免高亮项被页脚遮挡 */
+.toc--sticky {
+  position: sticky;
+  top: calc(var(--navbar-height, 3.25rem) + var(--space-4));
+  max-height: calc(100vh - 6rem - var(--footer-h, 0rem) - var(--space-2));
+  overflow-y: auto;
+}
+
+/* ── 折叠箭头（运行时由 toc.js 注入 <button class="toc-toggle">，默认折叠） ── */
+.toc li {
+  position: relative;
+}
+.toc .toc-toggle {
+  position: absolute;
+  top: 0;
+  /* 只占父项一行行盒（含上下 padding），不做 top:0;bottom:0 拉伸——
+     否则会铺满含子目录的整个 li，折叠/展开时 li 高变化、居中箭头上下跳动 */
+  height: calc(var(--text-sm) * var(--leading-normal) + var(--space-1) * 2);
+  display: flex;
+  align-items: center;
+  justify-content: center; /* 三角形留在箭头槽中央，视觉位置不变 */
+  /* 撑满整个箭头槽（与 .toc a 的 padding-left 同宽 22px）——三角形左方到
+     li 左缘的整条空白都属于按钮热区；再向左延伸 --toc-edge（容器层赋值：
+     窄屏抽屉的左右内边距 / 桌面左栏到页面左缘的整段留白），使所有场景下
+     箭头左方到页面左边缘的空白都可悬停/点击触发 */
+  width: calc(var(--space-2) + 1em + var(--toc-edge, 0px));
+  left: calc(-1 * var(--toc-edge, 0px));
+  padding: 0;
+  /* 三角形钉槽法：border-box 下内容盒 = 宽 - 左内边距。回补左内边距(＝左移量)
+     后内容盒恰好还原成原箭头槽 → flex 居中使三角形仍钉在槽中央、不随热区游走；
+     热区仍由「左内边距 + 槽」整段覆盖（padding 属于按钮盒，可悬停/点击） */
+  padding-left: var(--toc-edge, 0px);
+  border: 0;
+  background: none;
+  color: var(--color-fg-soft);
+  opacity: 0.55; /* 箭头半透明，弱化装饰、避免视觉抢戏；hover 转品牌色不透明 */
+  cursor: pointer;
+  font-size: calc(var(--text-sm) * 0.85);
+  transition:
+    color var(--duration, 0.15s) var(--ease, ease),
+    opacity var(--duration, 0.15s) var(--ease, ease);
+}
+/* 子级①：其 ul 有 space-4 左 padding，箭头左方到页面左缘还有 16px 缩进空白。
+   向左负偏移并加宽同量，整个热区横向覆盖「容器左边界 → 箭头槽」整行，且不遮字 */
+.toc ul ul .toc-toggle {
+  left: calc(-1 * var(--space-4, 1rem) - var(--toc-edge, 0px));
+  width: calc(var(--space-2) + var(--space-4, 1rem) + 1em + var(--toc-edge, 0px));
+  /* 同上：左内边距 = 左移量（缩进 + 容器边距），还原内容盒为子级自身箭头槽 */
+  padding-left: calc(var(--space-4, 1rem) + var(--toc-edge, 0px));
+}
+/* 子级②：逐层再递延伸缩，公式 width = 槽(22px) + 缩进(space-4 × 层级) + 容器边距 */
+.toc ul ul ul .toc-toggle {
+  left: calc(-2 * var(--space-4, 1rem) - var(--toc-edge, 0px));
+  width: calc(var(--space-2) + 2 * var(--space-4, 1rem) + 1em + var(--toc-edge, 0px));
+  /* 同上：左内边距 = 左移量（缩进 × 层级 + 容器边距），还原内容盒为自身箭头槽 */
+  padding-left: calc(2 * var(--space-4, 1rem) + var(--toc-edge, 0px));
+}
+.toc .toc-toggle::before {
+  content: "";
+  display: block;
+  width: 0;
+  height: 0;
+  border-left: 0.4em solid currentColor;
+  border-top: 0.3em solid transparent;
+  border-bottom: 0.3em solid transparent;
+  transition: transform var(--duration, 0.15s) var(--ease, ease);
+}
+.toc .toc-toggle[aria-expanded="false"]::before {
+  transform: rotate(90deg);
+}
+.toc .toc-toggle:hover {
+  color: var(--color-brand);
+  opacity: 1;
+}
+/* 折叠状态的子级隐藏（父项箭头槽已由 .toc a 统一 padding-left 预留，无需特设规则） */
+.toc .toc-toggle[aria-expanded="false"] ~ ul {
+  display: none;
+}

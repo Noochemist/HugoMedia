@@ -1,0 +1,102 @@
+# Tiếng Việt dịch · HugoMedia theme mặc định i18n
+# Bản dịch menu / UI. Có thể ghi đè bằng exampleSite/i18n/ nếu cần.
+
+# ── Menu điều hướng (khóa name của menu.main) ──
+[home]
+  other = "Trang chủ"
+[posts]
+  other = "Bài viết"
+[about]
+  other = "Giới thiệu"
+[coding]
+  other = "Lập trình"
+[recommends]
+  other = "Đề xuất"
+[projects]
+  other = "Dự án"
+[collections]
+  other = "Bộ sưu tập"
+[collects]
+  other = "Bộ sưu tập"
+[tags]
+  other = "Nhãn"
+
+# ── UI chung ──
+[languageSwitch]
+  other = "Đổi ngôn ngữ"
+[skipToContent]
+  other = "Chuyển đến nội dung chính"
+[searchPlaceholder]
+  other = "Tìm kiếm"
+[searchLabel]
+  other = "Tìm kiếm trong trang"
+[toggleTheme]
+  other = "Bật/tắt chế độ sáng tối"
+[toggleView]
+  other = "Chuyển đổi dạng lưới/danh sách"
+[toc]
+  other = "Mục lục"
+[tocExpandAll]
+  other = "Mở rộng tất cả mục con"
+[tocCollapseAll]
+  other = "Thu gọn tất cả mục con"
+[minutes]
+  other = "phút"
+[readingTime]
+  other = "đọc"
+[words]
+  other = "từ"
+[email]
+  other = "Email"
+[browserNoVideo]
+  other = "Trình duyệt của bạn không hỗ trợ phát video"
+[browserNoAudio]
+  other = "Trình duyệt của bạn không hỗ trợ phát âm thanh"
+
+# ── Mô-đun chia sẻ ──
+[share]
+  other = "Chia sẻ"
+[shareTo]
+  other = "Chia sẻ tới"
+[shareNative]
+  other = "Thêm"
+[shareNativeUnsupported]
+  other = "Không hỗ trợ chia sẻ hệ thống, đã sao chép liên kết"
+[share_twitter]
+  other = "Twitter"
+[share_facebook]
+  other = "Facebook"
+[share_qq]
+  other = "QQ"
+[share_telegram]
+  other = "Telegram"
+[share_linkedin]
+  other = "LinkedIn"
+[share_whatsapp]
+  other = "WhatsApp"
+[share_reddit]
+  other = "Reddit"
+[share_email]
+  other = "Email"
+[share_xiaohongshu]
+  other = "Xiaohongshu"
+[share_zhihu]
+  other = "Zhihu"
+[share_weibo]
+  other = "Weibo"
+[share_wechat]
+  other = "WeChat"
+[share_x]
+  other = "X"
+[share_mastodon]
+  other = "Mastodon"
+[shareCopied]
+  other = "Đã sao chép liên kết"
+[prevNext]
+  other = "Bài trước / Bài sau"
+[prevPost]
+  other = "Bài trước"
+[nextPost]
+  other = "Bài sau"
+[toTop]
+  other = "Lên đầu trang"

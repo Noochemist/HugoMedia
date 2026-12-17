@@ -1,0 +1,28 @@
+{{- /* features/prevnext.html — 文章上下篇导航（功能层，开关 site.Params.features.prevNext）。
+      宽屏：上一篇/下一篇固定钉在页面下方左右两角（position:fixed，不随滚动，带文字标签）；
+      窄屏（≤768px）：转为屏幕中央左右边缘的半透明圆形箭头（无文字标签），
+      点正文中央区域可切换 箭头+顶部导航+页脚 整体显隐（body.chrome-hidden，见 prevnext.css/js）。
+      链接渲染在 SPA 容器内，换页随 content-replaced 自动重建，渲染后的 DOM 常驻能力由 CSS 提供。
+      i18n 键：prevNext / prevPost / nextPost。
+      顺序约定：上一篇＝更早发布（NextInSection），下一篇＝更晚发布（PrevInSection）；
+      Hugo 默认 section 排序为最新在前。若风格要求互换，对调下面两行即可。 */}}
+{{- $prev := .NextInSection }}
+{{- $next := .PrevInSection }}
+{{- if and site.Params.features.prevNext (or $prev $next) }}
+<nav class="page-prevnext" aria-label="{{ i18n "prevNext" | default "上一篇 / 下一篇" }}">
+  {{- if $prev }}
+  <a class="page-prevnext__link page-prevnext__prev" href="{{ $prev.RelPermalink }}" rel="prev"
+     aria-label="{{ i18n "prevPost" | default "上一篇" }}：{{ $prev.LinkTitle }}">
+    {{- with resources.Get "icons/features/chevron-left.svg" }}<span class="page-prevnext__ico" aria-hidden="true">{{ .Content | safeHTML }}</span>{{ end }}
+    <span class="page-prevnext__label">{{ i18n "prevPost" | default "上一篇" }}</span>
+  </a>
+  {{- end }}
+  {{- if $next }}
+  <a class="page-prevnext__link page-prevnext__next" href="{{ $next.RelPermalink }}" rel="next"
+     aria-label="{{ i18n "nextPost" | default "下一篇" }}：{{ $next.LinkTitle }}">
+    <span class="page-prevnext__label">{{ i18n "nextPost" | default "下一篇" }}</span>
+    {{- with resources.Get "icons/features/chevron-right.svg" }}<span class="page-prevnext__ico" aria-hidden="true">{{ .Content | safeHTML }}</span>{{ end }}
+  </a>
+  {{- end }}
+</nav>
+{{- end }}

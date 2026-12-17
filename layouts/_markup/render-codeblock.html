@@ -1,0 +1,15 @@
+{{/* _markup/render-codeblock.html 代码块渲染钩子
+   使用 Hugo 内置 highlight 应用 Chroma 高亮，外层 div 带 data-lang。
+   .codeblock-head（语言标签）在服务端直出：即使 JS 未加载标题栏也不会消失；
+   Copy 按钮由 code-copy.js 追加进该 head。
+   注：highlight 输出自带一层 <div class="highlight">（wrapper=false 在 v0.168
+   实测无效），因此本外层与其嵌套；内层无 data-lang、由 code-copy.js 判据跳过，
+   外层外壳样式由 syntax.css 的 .highlight > .highlight 平整。 */}}
+{{- $code := .Inner }}
+{{- $lang := .Type | default "text" }}
+<div class="highlight" data-lang="{{ $lang }}">
+  <div class="codeblock-head" data-copy-target>
+    <span class="codeblock-lang">{{ $lang }}</span>
+  </div>
+  {{ highlight $code $lang }}
+</div>

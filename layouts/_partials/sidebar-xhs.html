@@ -1,0 +1,40 @@
+{{- /* 小红书左侧垂直导航（风格专属导航）：主导航 + 下方标签展示栏 + 社交账号图标。
+     导航图标（两级回退）：优先从 assets/icons/nav/{style}/{identifier}.svg
+     （风格专属图标，目录为空时回退通用）读取；缺失则回退
+     assets/icons/nav/{identifier}.svg（通用图标）。仅当图标存在时才渲染，
+     均缺失则静默跳过（不破坏导航）。 */}}
+{{- $style := site.Params.style | default "xhs" }}
+<aside id="xhs-sidenav-main" class="xhs-sidenav xhs-sidenav-main">
+  <nav aria-label="主导航">
+    <ul style="padding:0;list-style:none;">
+      {{- with site.Menus.main }}
+        {{- range . }}
+          <li>
+            <a href="{{ .URL }}"
+              {{- if partial "is-menu-current.html" (dict "page" $.Page "menu" "main" "entry" .) }} class="active" aria-current="page"{{ end }}>
+              {{- $icon := resources.Get (printf "icons/nav/%s/%s.svg" $style .Identifier) }}
+              {{- if not $icon }}{{ $icon = resources.Get (printf "icons/nav/%s.svg" .Identifier) }}{{ end }}
+              {{- with $icon }}
+                <span class="menu-ico" aria-hidden="true">{{ .Content | safeHTML }}</span>
+              {{- end }}
+              {{- .Pre }}{{ i18n .Name | default .Name }}{{ .Post -}}
+            </a>
+          </li>
+        {{- end }}
+      {{- end }}
+    </ul>
+  </nav>
+  {{- /* 社交账号图标：位于标签阵列上方、主导航之下 */}}
+  {{ partial "features/social.html" . }}
+  {{- /* 标签展示栏：展示当前语言的标签清单，无标签时整块省略 */}}
+  {{- with site.Taxonomies.tags }}
+  <section class="xhs-sidenav-tags" aria-label="{{ i18n "tags" | default "标签" }}">
+    <h3 class="xhs-sidenav-heading">{{ i18n "tags" | default "标签" }}</h3>
+    <ul>
+      {{- range .Alphabetical }}
+        <li><a href="{{ .Page.RelPermalink }}">#{{ .Page.Title }}</a></li>
+      {{- end }}
+    </ul>
+  </section>
+  {{- end }}
+</aside>

@@ -1,0 +1,44 @@
+{{- /* pages/lang-target.html — 定位某语言下当前页的对应目标。
+   参数 page：当前上下文（页面对象）；language：目标语言对象。
+   返回可 .RelPermalink 的 Page 对象。
+   三级策略：
+     1) Hugo 自动翻译配对（同 translationKey 或同相对路径的 AllTranslations）；
+     2) 未命中 → 按「去扩展名相对内容路径 + 目标站点 GetPage」兜底查找，
+        兼容「叶子束 posts/x/index.md ↔ 平铺 posts/x.md」的同知识点异构对译；
+     3) 仍无对应 → 回退该语言首页（保证切换目标确定可预期）。
+   支持任意多语言，不硬编码语言名。 */}}
+{{- $page := .page }}
+{{- $lang := .language }}
+{{- $target := $page }}
+{{- $pageLang := $page.Language.Lang }}
+{{- if and $page (ne $pageLang $lang.Lang) }}
+  {{- $found := false }}
+  {{- /* 1) Hugo 自动翻译配对 */}}
+  {{- range $page.AllTranslations }}
+    {{- if eq .Language.Lang $lang.Lang }}{{ $target = . }}{{ $found = true }}{{ end }}
+  {{- end }}
+  {{- /* 2) 兜底：同相对路径结构查找（束 index.md ↔ 平铺 .md 异构兼容） */}}
+  {{- if not $found }}
+    {{- with $page.File }}
+      {{- $rel := strings.TrimSuffix (path.Ext .Path) .Path }}
+      {{- /* 束内页（index/_index.md）退到所属目录路径，让 GetPage 同时命中束与平铺 */}}
+      {{- if or (eq (path.Base $rel) "index") (eq (path.Base $rel) "_index") }}
+        {{- $rel = path.Dir $rel }}
+      {{- end }}
+      {{- if and (ne $rel "") (ne $rel ".") }}
+        {{- $targetSite := "" }}
+        {{- range hugo.Sites }}
+          {{- if eq .Language.Lang $lang.Lang }}{{ $targetSite = . }}{{ end }}
+        {{- end }}
+        {{- with $targetSite }}{{ with .GetPage $rel }}{{ $target = . }}{{ $found = true }}{{ end }}{{ end }}
+      {{- end }}
+    {{- end }}
+  {{- end }}
+  {{- /* 3) 仍无对应 → 该语言首页 */}}
+  {{- if not $found }}
+    {{- range hugo.Sites }}
+      {{- if eq .Language.Lang $lang.Lang }}{{ $target = .Home }}{{ end }}
+    {{- end }}
+  {{- end }}
+{{- end }}
+{{- return $target }}

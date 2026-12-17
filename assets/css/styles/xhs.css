@@ -1,0 +1,914 @@
+/* Phase 1 · styles/xhs.css — 小红书：图片驱动 / 瀑布流 / 红色系 */
+@import "_base-style.css";
+
+.style-xhs {
+  --brand: #FB3252;
+  --brand-hover: #E02345;
+  --brand-soft: #FFE8EC;
+  --brand-contrast: #ffffff;
+  --link: var(--brand);
+
+  --color-brand: var(--brand);
+  --color-link: var(--link);
+
+  --card-radius: 10px;
+  --card-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+  --grid-cols: 5;
+  --grid-gap: 0.75rem;
+
+  /* 覆盖 base 背景为纯白 + 粉红软调 */
+  --color-canvas: #ffffff;
+  --color-surface: #ffffff;
+
+  /* 固定版权页脚总高：页脚钉视口底 → body 底部让位、分页条/状态槽/颜文字
+     统一上移该高度（--infinite-bar-bot 为功能层固定条底部偏移基准） */
+  --footer-h: 3.75rem;
+  --infinite-bar-bot: var(--footer-h);
+}
+
+/* ── 底部版权页脚：固定钉在视口底（不随页面滚动）──────────
+   position:fixed 移出文档流后，body 底部让出等价高度，正文滚动到底
+   不被页脚遮挡；z-index 低于分页条(40)/状态槽(39)，上拉空白区浮于其后。 */
+body.style-xhs {
+  padding-bottom: var(--footer-h);
+}
+.style-xhs footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  min-height: var(--footer-h);
+}
+/* 页脚固定后其内 p 不再产生「空余下边距」，高度即 --footer-h，联动精确 */
+.style-xhs footer p {
+  margin-bottom: 0;
+}
+
+/* ── 顶部导航（风格专属视觉；悬浮底/毛玻璃由共享特性在 <header> 提供）── */
+.xhs-topbar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  height: var(--navbar-height);
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 var(--space-6);
+}
+.xhs-logo { color: var(--brand); font-weight: 700; font-family: var(--font-title); }
+.xhs-search {
+  display: flex;
+  align-items: center;
+  flex: 0 1 20rem;
+  height: var(--input-height);
+  padding: 0 0.8rem;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background: #f7f7f7;
+}
+.xhs-search-input {
+  flex: 1;
+  height: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--color-fg);
+  font-size: var(--text-sm);
+  outline: none;
+}
+/* 聚焦：柔和品牌色边框（替代全局红色 focus 环，不污染 UI） */
+.xhs-search-input:focus {
+  outline: none;
+}
+.xhs-search:focus-within {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 1px var(--brand);
+}
+.xhs-search-input::placeholder {
+  color: var(--color-muted, rgba(0,0,0,0.45));
+}
+/* 顶栏右侧功能区：Dark Mode + 语言切换，整体推到最右 */
+.xhs-topbar-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+/* ── 左栏垂直导航 + 主体 ←→ 双列布局 ─────── */
+.xhs-layout {
+  display: grid;
+  grid-template-columns: 12rem 1fr;
+  gap: 1.5rem;
+  /* 底部让位：页面最后一张卡片与内容不被固定跳转条遮挡（固定版权页脚
+   已由 body.style-xhs 的 padding-bottom 让位，此处的预留无需重复计入） */
+  padding-bottom: calc(var(--infinite-bar-h, 3.75rem) + var(--space-4, 1rem));
+}
+/* 导航 fixed 移出文档流后，右侧主体显式置于第 2 列（第 1 列留空占位）。 */
+.xhs-layout > section {
+  grid-column: 2;
+  min-width: 0;
+}
+/* 功能层固定条 / 状态提示 / 上拉颜文字的水平对齐：只覆盖右侧主体列。
+   计算基准：容器居中（(100vw - min(100vw, 72rem))/2）+ 内距 1.5rem
+   + 左栏 12rem + 列间距 1.5rem（左缘）/ 仅内距 1.5rem（右缘）。 */
+.style-xhs {
+  --infinite-sec-left: calc((100vw - min(100vw, var(--container-max))) / 2 + 15rem);
+  --infinite-sec-right: calc((100vw - min(100vw, var(--container-max))) / 2 + 1.5rem);
+}
+.style-xhs [data-infinite-pagination] {
+  --infinite-bar-left: var(--infinite-sec-left);
+  --infinite-bar-right: var(--infinite-sec-right);
+  /* 融入页面背景：去掉顶边线、浮起阴影，底色直接用画布色，
+     与正文同色无缝衔接——看不出分页条自身的边界，仅保留内部控件。 */
+  background: var(--color-canvas);
+  border-top: none;
+  box-shadow: none;
+}
+.style-xhs [data-infinite-status] {
+  left: var(--infinite-sec-left);
+  right: var(--infinite-sec-right);
+}
+.style-xhs [data-infinite-pull] [data-infinite-pull-inner] {
+  left: var(--infinite-sec-left);
+  right: var(--infinite-sec-right);
+}
+/* 左栏导航：fixed 固定钉在顶栏下方左缘（与页面滚动完全解耦、永不随滚上抬），
+   高度钉满视口可用区，内容超额时仅自身滚动；
+   overscroll-behavior 防止左栏滚动溢出到页面。 */
+.xhs-sidenav {
+  position: fixed;
+  /* 高于页面上拉空白区（body 尾部动态元素、auto 层级、按 DOM 序后绘制），
+     保证它就位后不被上滑拉出的空白背景遮罩；同时低于页脚(30)/状态槽(39)/分页条(40) */
+  z-index: 20;
+  top: calc(var(--navbar-height) + var(--space-8, 2rem));
+  left: calc((100vw - min(100vw, var(--container-max))) / 2 + var(--space-6, 1.5rem));
+  width: 12rem;
+  height: calc(100dvh - var(--navbar-height) - var(--space-8, 2rem) - var(--footer-h, 0));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.xhs-sidenav::-webkit-scrollbar {
+  width: 0;
+  display: none;
+}
+.xhs-sidenav a {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-md);
+  color: var(--color-fg-soft);
+  text-decoration: none;
+}
+.xhs-sidenav .menu-ico {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+.xhs-sidenav .menu-ico svg {
+  width: 1.15em;
+  height: 1.15em;
+  display: block;
+}
+.xhs-sidenav a:hover,
+.xhs-sidenav a.active {
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+/* ── 左栏下方：标签展示栏 ────────────────── */
+.xhs-sidenav-tags {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-line);
+}
+.xhs-sidenav-heading,
+.xhs-page-heading {
+  margin: 0 0 0.625rem;
+  font-size: var(--text-sm);
+  font-family: var(--font-title);
+  font-weight: 600;
+  color: var(--color-muted, var(--color-fg-soft));
+}
+.xhs-sidenav-tags ul,
+.xhs-page-tags-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.xhs-sidenav-tags a,
+.xhs-page-tags a {
+  display: inline-flex;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: var(--brand-soft);
+  color: var(--brand);
+  font-size: 0.75rem;
+}
+.xhs-sidenav-tags a:hover,
+.xhs-page-tags a:hover {
+  background: var(--brand);
+  color: var(--brand-contrast);
+}
+
+/* ── 左栏：社交账号图标（主导航与标签阵列之间的分隔线）──
+   注意：.social-links 是 <ul class> 元素，会被 reset.css 的
+   ul[class]（特异性 0-1-1）覆盖 padding；此处用 .xhs-sidenav .social-links
+   （特异性 0-2-0）压过它，确保分隔线到图标之间有呼吸距离。 */
+.xhs-sidenav .social-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 1.25rem 0 0;
+  margin: 1.25rem 0 0;
+  list-style: none;
+  border-top: 1px solid var(--color-line);
+}
+.social-links a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  color: var(--color-fg-soft);
+}
+.social-links a:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+.social-ico svg {
+  width: 1.15em;
+  height: 1.15em;
+  display: block;
+}
+
+/* ── 瀑布流卡片 ───────────────────────────── */
+.xhs-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--grid-cols), minmax(0, 1fr));
+  gap: var(--grid-gap);
+}
+@media (max-width: 1200px) { .xhs-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 1024px) { .xhs-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+                              /* 右栏逼近最小宽度时压缩控件，避免换行撑高固定条盖住状态提示 */
+                              .style-xhs [data-infinite-pagination] { padding-top: var(--space-2, 0.5rem); padding-bottom: var(--space-2, 0.5rem); }
+                              .style-xhs [data-infinite-pagination] .infinite-pagination__btn,
+                              .style-xhs [data-infinite-pagination] .infinite-pagination__jump-input { min-height: 2rem; padding: 0 var(--space-2, 0.5rem); } }
+@media (max-width: 768px)  { .xhs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+                              .xhs-layout { grid-template-columns: 1fr; }
+                              .xhs-layout > section { grid-column: auto; }
+                              .xhs-sidenav { display: none; }
+                              /* 移动端单栏：浮层不再依赖「右栏对齐公式」，全宽铺开后由功能层 flex 真正视口居中 */
+                              .style-xhs { --infinite-sec-left: 0;
+                                           --infinite-sec-right: 0; } }
+
+.xhs-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: var(--card-radius);
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  background: var(--color-surface);
+  box-shadow: var(--card-shadow);
+  transition: transform var(--duration) var(--ease);
+}
+.xhs-card:hover { transform: translateY(-2px); }
+/* ── 板块页头部（section 列表页标题 + 描述）── */
+.xhs-section-head { margin-bottom: var(--grid-gap); }
+.xhs-section-title {
+  font-family: var(--font-title);
+  font-size: var(--text-2xl);
+  margin: 0 0 0.375rem;
+}
+.xhs-section-desc {
+  color: var(--color-fg-soft);
+  font-size: var(--text-sm);
+  margin-bottom: 1rem;
+}
+/* ── 卡片摘要：默认隐藏（网格视图保持封面观感），列表视图显示 ── */
+.xhs-card-desc {
+  display: none;
+  color: var(--color-fg-soft);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}
+/* ── 列表视图（html[data-view='list']，顶栏视图切换按钮驱动）── */
+:root[data-view='list'] .xhs-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+:root[data-view='list'] .xhs-card {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.625rem;
+}
+:root[data-view='list'] .xhs-cover {
+  flex: 0 0 5.5rem;
+  width: 5.5rem;
+  height: 5.5rem;
+  border-radius: var(--card-radius);
+}
+:root[data-view='list'] .xhs-text-cover__body { display: none; }
+:root[data-view='list'] .xhs-text-cover__title {
+  font-size: var(--text-sm);
+  color: var(--color-fg);
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+:root[data-view='list'] .xhs-body {
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  flex: 1;
+  min-width: 0;
+}
+:root[data-view='list'] .xhs-title { font-size: var(--text-base); }
+:root[data-view='list'] .xhs-card-desc {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+@media (max-width: 768px) {
+  :root[data-view='list'] .xhs-cover { flex-basis: 4.5rem; width: 4.5rem; height: 4.5rem; }
+}
+
+/* ═══ 窄屏顶栏交互（汉堡抽屉 / 搜索折叠 / 站点头像）═══
+   交互只认 data-* 契约（data-nav-drawer-toggle / data-search-toggle，
+   body.nav-drawer-open / body.search-open），驱动在 features/topbar.js；
+   本文件只负责视觉呈现，不含任何 JS。 */
+
+/* 站点头像：圆形遮罩，位于顶栏最左端、站名左侧 */
+.xhs-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  /* 允许顶栏弹性收缩 → 站名走 text-overflow 截断，避免挤占右侧按钮 */
+  min-width: 0;
+}
+.xhs-logo-avatar {
+  flex: none;
+  width: 1.625rem;
+  height: 1.625rem;
+  border-radius: 50%;
+  object-fit: cover;
+  overflow: hidden;
+}
+.xhs-logo-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 汉堡按钮：桌面默认隐藏，仅窄屏（≤768px）出现；样式走通用按钮规范 */
+/* 左栏主导航常驻容器外（baseof 渲染，swup 不重建）：桌面 fixed 钉在左缘，
+   窄屏收进汉堡抽屉，规则全部由 .xhs-sidenav 类驱动，与文章页抽屉互不依赖。
+   文章页时主导航隐藏（body.is-page，由服务端直出 + JS 换页同步，§7.8 常驻模式）；
+   列表页由 body.is-list（或无 is-page）显示，两条规则特异性均高于折叠断点与抽屉块。 */
+body.is-page #xhs-sidenav-main { display: none; }
+/* 文章页收纳抽屉（目录+标签）：桌面由正文左侧栏承担，抽屉始终隐藏。
+   特异性升为 .xhs-sidenav.xhs-sidenav-page（0-2-0）：通用 .toc-frame 的
+   display:flex 与其同特异 0-1-0 但晚到（.toc-frame 定义在下方），会把抽屉
+   在桌面端强制显示并与左侧栏 .xhs-toc 重叠；0-2-0 在桌面端稳定取胜。
+   ≤768px 时由下方媒体块内同特异、位置更晚的 .xhs-sidenav-page{display:flex} 接管显示 */
+.xhs-sidenav.xhs-sidenav-page { display: none; }
+.xhs-menu-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--input-height);
+  height: var(--input-height);
+  padding: 0;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-fg);
+  cursor: pointer;
+}
+.xhs-menu-btn:hover,
+.xhs-menu-btn[aria-expanded='true'] {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+.xhs-menu-btn .menu-ico svg {
+  width: 1.25em;
+  height: 1.25em;
+  display: block;
+}
+
+/* 抽屉遮罩：默认隐藏（仅窄屏且抽屉开启时显示），全局段保证跨断点不泄漏 */
+.xhs-nav-backdrop { display: none; }
+
+/* 搜索折叠按钮（放大镜）：默认隐藏；窄屏（≤600px）时替代输入框显示 */
+.xhs-search-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--input-height);
+  height: var(--input-height);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-fg);
+  cursor: pointer;
+}
+.xhs-search-btn:hover {
+  color: var(--brand);
+}
+.xhs-search-btn .search-ico svg {
+  width: 1.25em;
+  height: 1.25em;
+  display: block;
+}
+
+/* 搜索展开动画：透明上浮渐显（收起时为瞬时切换，无收尾动画） */
+@keyframes xhs-search-in {
+  from { opacity: 0; transform: translateY(2px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── 左侧导航 → 顶部汉堡抽屉（≤768px，与左栏消失断点同步）── */
+@media (max-width: 768px) {
+  /* 窄屏顶部导航悬浮固定：移动端滚动容器下 sticky 不可靠，改 fixed 并让位 */
+  body.style-xhs { padding-top: var(--navbar-height, 3.25rem); }
+  body.style-xhs > header[data-floating-nav] {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+  }
+  body.nav-drawer-open { overflow: hidden; }
+  .xhs-menu-btn { display: inline-flex; }
+
+  /* 抽屉遮罩：display 常驻、通过 opacity 渐显渐隐（display 无法过渡，
+     非开态以 pointer-events:none 保证不挡交互） */
+  .xhs-nav-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 55;
+    background: rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s var(--ease, ease);
+  }
+  body.nav-drawer-open .xhs-nav-backdrop {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* 左栏由固定侧栏转为左侧滑出抽屉（覆盖上方 768 断点的 display:none）。
+     --toc-edge：抽屉左右各有 space-4 内边距——目录项 li 左缘整体内移 16px，
+     折叠箭头若要覆盖「左方到抽屉左缘（页面左边缘）」的空白，需由 toc.css 的
+     箭头按钮公式额外左移/加宽这一份；随本内边距一并声明，保持同一事实来源 */
+  .xhs-sidenav {
+    --toc-edge: var(--space-4);
+    /* 抽屉浮层底色：目录标题 sticky 钉顶时以浮层色铺底（桌面默认画布色，见 .toc-frame-scroll） */
+    --toc-frame-surface: var(--color-surface);
+    display: block;
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: min(17rem, 84vw);
+    height: auto;
+    z-index: 60;
+    padding: var(--space-4) var(--space-4) var(--space-8);
+    background: var(--color-surface);
+    border-right: 1px solid var(--color-line);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.12);
+    opacity: 0;
+    transform: translateX(-105%);
+    transition:
+      transform 0.4s var(--ease, ease),
+      opacity 0.4s var(--ease, ease);
+    scrollbar-width: thin;
+  }
+  /* 文章页抽屉不沿用上方 display:block：同构框体需 flex 列布局
+     （面包屑钉头 + .toc-frame-scroll 滚动区独占余高）。
+     与桌面隐藏规则 .xhs-sidenav.xhs-sidenav-page{display:none} 同特异(0-2-0)、
+     位置更晚——窄屏时此条取胜、抽屉恢复显示（关态仍靠 translateX 离屏） */
+  .xhs-sidenav.xhs-sidenav-page {
+    display: flex;
+  }
+  body.nav-drawer-open .xhs-sidenav {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+/* ── 搜索折叠 → 放大镜（≤600px）：点击图标展开全宽，推开其余顶栏元素 ── */
+@media (max-width: 600px) {
+  .xhs-topbar { gap: 0.5rem; }
+  .xhs-search-btn { display: inline-flex; }
+  .xhs-search {
+    flex: 0 0 var(--input-height);
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  .xhs-search-input { display: none; }
+
+  /* 展开态：搜索占满整条顶栏，汉堡 / 头像名 / 右侧按钮被推开隐藏 */
+  body.search-open .xhs-menu-btn,
+  body.search-open .xhs-logo,
+  body.search-open .xhs-topbar-actions { display: none; }
+  body.search-open .xhs-search {
+    flex: 1 1 100%;
+    justify-content: flex-start;
+    gap: 0.5rem;
+    padding: 0 0.875rem;
+    border: 1px solid var(--color-line);
+    background: var(--color-surface-alt, #f7f7f7);
+    animation: xhs-search-in 0.4s var(--ease, ease);
+  }
+  body.search-open .xhs-search-input { display: block; }
+}
+.xhs-cover {
+  aspect-ratio: 3 / 4;
+  background: var(--brand-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.xhs-cover img { width: 100%; height: 100%; object-fit: cover; }
+/* 无封面图时以文字排版模拟封面：大号标题 + 节选正文居中，淡暖白渐变底（区别于"缺失占位"观感） */
+.xhs-text-cover {
+  width: 100%;
+  height: 100%;
+  padding: 1rem 0.875rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  background: linear-gradient(135deg,#a1c4fd,#c2e9fb);
+}
+.xhs-text-cover__title {
+  font-family: var(--font-title);
+  font-size: var(--text-xl);
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+  color: var(--color-fg);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.xhs-text-cover__body {
+  font-size: var(--text-sm);
+  line-height: 1.7;
+  text-align: center;
+  color: var(--color-fg-soft);
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+@media (max-width: 768px) {
+  .xhs-text-cover__title { font-size: var(--text-base); }
+  .xhs-text-cover__body { font-size: var(--text-xs); }
+}
+.xhs-body {
+  padding: 0.5rem 0.625rem 0.75rem;
+  display: grid;
+  gap: 0.375rem;
+}
+.xhs-title {
+  font-family: var(--font-title);
+  font-weight: 600;
+  font-size: var(--text-sm);
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  color: var(--color-fg);
+}
+.xhs-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--color-fg-soft);
+  font-size: 0.75rem;
+}
+.xhs-avatar {
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 50%;
+  background: var(--brand-soft);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.625rem;
+  color: var(--brand);
+}
+.xhs-likes { margin-left: auto; }
+
+/* ── 详情页：目录固定正文左侧、评论在正文底部 ──── */
+.xhs-article {
+  display: grid;
+  grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+  grid-template-areas:
+    'toc content'
+    'toc comments';
+  gap: 2rem;
+  align-items: start;
+  /* 整体上移 1rem：收窄面包屑/正文标题与顶栏之间的空带（main 顶部内边距 2rem → 1rem）；
+     同时使左栏静态位 = sticky 钉位（navbar + 1rem），左栏自此不再随滚动发生垂直位移 */
+  margin-top: calc(-1 * var(--space-4));
+}
+/* 无左栏目录（文章无标题/功能关闭）时自动塌陷左列，避免留空轨道 */
+.xhs-article:not(:has(.xhs-toc)) {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'content'
+    'comments';
+}
+/* 宽屏上下篇导航对齐正文内容列（而非视口边缘，避免跑到目录栏左端）：
+   左缘 = main 居中留白 + 内距(--space-6) + 目录列 13rem + 列间距 2rem；
+   右缘 = main 居中留白 + 内距(--space-6)。无目录栏时正文单列、左缘直达 main 内容左缘。 */
+.style-xhs .xhs-article:has(.xhs-toc) + .page-prevnext .page-prevnext__prev {
+  --page-prevnext-prev-left: calc((100vw - min(100vw, var(--container-max))) / 2 + var(--space-6) + 15rem);
+}
+.style-xhs .xhs-article:has(.xhs-toc) + .page-prevnext .page-prevnext__next {
+  --page-prevnext-next-right: calc((100vw - min(100vw, var(--container-max))) / 2 + var(--space-6));
+}
+.style-xhs .xhs-article:not(:has(.xhs-toc)) + .page-prevnext .page-prevnext__prev {
+  --page-prevnext-prev-left: calc((100vw - min(100vw, var(--container-max))) / 2 + var(--space-6));
+}
+.style-xhs .xhs-article:not(:has(.xhs-toc)) + .page-prevnext .page-prevnext__next {
+  --page-prevnext-next-right: calc((100vw - min(100vw, var(--container-max))) / 2 + var(--space-6));
+}
+/* 目录框体通用躯干（桌面左栏 .xhs-toc 与窄屏抽屉 .xhs-sidenav-page 共用同一 partial，
+   一并挂 toc-frame/toc-frame-scroll 即同构）：面包屑为钉头（flex 不缩放）、
+   .toc-frame-scroll 为唯一滚动区（目录 + 标签一体随滚动），容器自身不参与滚动 */
+.toc-frame {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+/* 唯一滚动区（两侧同构）：折叠箭头左方热区按 --toc-edge 向左越界的留白
+   必须落进本容器 padding 盒才可悬停/点击（负 margin 让位 + 等量 padding 回补，§7.21） */
+.toc-frame-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin-left: calc(-1 * var(--toc-edge));
+  padding-left: var(--toc-edge);
+}
+/* 左侧悬浮栏（目录+文章标签）：滚动时随视口固定；内容过长时内部滚动。
+   底部让位固定版权页脚（--footer-h=3.75rem + 间距），否则目录栏下半部
+   会被 position:fixed 的页脚物理遮挡、高亮项滚到那里看不见 */
+/* 折叠箭头热区向左延伸至页面左缘（视口左边界）：
+   箭头左方到页面左边缘的整条留白都纳入按钮热区（悬停变色、点击可触发）。
+   --toc-edge = 栏左缘到页面左缘的距离 = main 的水平居中留白 + main 的左内边距(space-6)；
+   margin-left 负向让位、等量 padding-left 回补：留白落入本栏滚动视口（裁剪区）内，
+   内容视觉位置不变、内部滚动不受影响；值仅供 toc.css 箭头的热区公式消费。 */
+.xhs-toc {
+  grid-area: toc;
+  position: sticky;
+  top: calc(var(--navbar-height, 3.25rem) + 1rem);
+  max-height: calc(100vh - var(--navbar-height, 3.25rem) - 2rem - var(--footer-h, 0rem) - var(--space-2));
+  padding-right: 0.5rem;
+  --toc-edge: calc((100vw - min(100vw, var(--container-max))) / 2 + var(--space-6));
+  margin-left: calc(-1 * var(--toc-edge));
+  padding-left: var(--toc-edge);
+}
+/* 框体内固定头部：面包屑钉顶（弹性不缩放）+ 目录标题随列表滚动时 sticky 钉顶 */
+.toc-frame .xhs-breadcrumb {
+  flex: 0 0 auto;
+}
+/* 目录标题 sticky 钉滚动区顶：底色用两侧容器各自的面色变量（桌面=画布、抽屉=浮层表面），
+   列表项（及标签）滚动而过时不透字 */
+.toc-frame-scroll .toc__title {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--toc-frame-surface, var(--color-canvas));
+  margin-bottom: 0;
+  padding-bottom: var(--space-2);
+}
+/* 文章标签已随列表进入 .toc-frame-scroll 一体滚动——不再单独钉底，不再占头部框体高度 */
+/* 文章页面包屑（左栏/抽屉最顶部，顶栏下方）：首页 > Section > ... > 标题；
+   与目录同字号同浅色，当前项用品牌色加粗；对自身长度超限项做省略显示 */
+.xhs-breadcrumb {
+  font-size: var(--text-sm);
+  margin-bottom: 1.25rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--color-line);
+}
+.xhs-breadcrumb ol {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.xhs-breadcrumb li {
+  display: flex;
+  align-items: center;
+  flex: 0 1 auto;
+  /* 项级 min-width 默认归零：仅第二级（li:first-child + li）在 li 层以 max-content 禁缩、完整显示，
+     其余项按内容自然宽；min(下限, max-content) 属非法 min() 入参会被整条丢弃，关键字只能作直接值 */
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-fg-soft);
+}
+/* 首页禁缩：li 是 ol 的 flex item —— 只禁内层 a 没用，li 被压窄时 overflow:hidden 会把「首页」裁成「首」 */
+.xhs-breadcrumb li:first-child {
+  flex: 0 0 auto;
+  min-width: max-content;
+}
+/* 第二级（一级 Section，即链的第 2 个 li）：非折叠链的中间项与折叠链的 .xhs-breadcrumb-section
+   在 ol 里同为 `li:first-child + li`。强制按内容完整显示（flex 0 0 auto + min-width:max-content）——
+   不再用数值保底：数值标尺感知不了内容文种，中文页里的拉丁词（如 Coding≈3em）会被 2em 底线截成两字母，
+   词宽小于底线的短词（如 Posts≈4.2ch < 5ch）又会撑出词后空洞（十一轮两处实测）；max-content 让词宽
+   做自身下限：短词无洞、长词完整，压缩全部由唯一可缩项——当前项标题承担。
+   li 加 max-width:100% 兜底：极端无限长词时 li 封顶在 ol 宽度、内部 a 回到省略态，防溢出栏宽 */
+.xhs-breadcrumb li:first-child + li {
+  flex: 0 0 auto;
+  min-width: max-content;
+  max-width: 100%;
+}
+/* 折叠形态：第二级 li 内含省略号，与 a 之间留 0.1rem 间距 */
+.xhs-breadcrumb li.xhs-breadcrumb-section {
+  gap: 0.1rem;
+}
+.xhs-breadcrumb li + li::before {
+  content: "›";
+  flex: 0 0 auto;
+  margin: 0 0.3rem;
+  color: var(--color-muted);
+}
+.xhs-breadcrumb a {
+  display: block;
+  flex: 0 1 auto;
+  /* 文本级 min-width 默认归零、a 一律内容自然宽：第二级改在 li 层禁缩完整显示，a 无需保底；
+     仅折叠形态当前项 span 在段尾文种分区按语种保底 */
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  /* 归零抽屉基类 .xhs-sidenav a 泄漏的属性：padding/gap/border-radius，共享规则一次性收敛，左栏/抽屉间距一致 */
+  padding: 0;
+  gap: 0;
+  border-radius: 0;
+  color: var(--color-fg-soft);
+}
+.xhs-breadcrumb a:hover {
+  color: var(--brand);
+  text-decoration: none;
+  /* 与抽屉基类 .xhs-sidenav a:hover 同款高亮（brand-soft 背景 + 品牌色）：
+     共享规则内显式声明，左栏/抽屉两侧一致（体验导向：保留高亮而非归零） */
+  background: var(--brand-soft);
+}
+.xhs-breadcrumb .xhs-breadcrumb-current {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--color-brand);
+  font-weight: var(--weight-medium);
+}
+.xhs-breadcrumb .xhs-breadcrumb-current span {
+  display: block;
+  /* 当前项标题同为省略载体：默认 min-width 归零；折叠形态（紧邻 section 的 current）才按语种保底，见段尾组 */
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* 文种分区（页面 <html lang> 驱动；:lang() 主标签匹配子标签 zh-hans→zh；vi/en/posts 等拉丁走默认口径）。
+   十一轮收敛：第二级已在 li 层以 max-content 禁缩、按内容完整显示，不再需要数值保底（数值标尺感知不了
+   内容文种——中文页里的拉丁词 Coding 会被 2em 截成两字母，词宽小于底线的 Posts 又会撑出词后空洞）。
+   本分区唯一对象 = 折叠形态的当前项标题 span（li.xhs-breadcrumb-section 的相邻 li）：整条面包屑里只有
+   当前项承担压缩，按语种保住可读底线（拉丁 5ch / 中文·日文 2em / 韩语 1em=「글」词宽）；第二级不再参与
+   压缩后，两侧不再有「撑洞/截短」交替回归。
+   min(值, max-content) 属非法 min() 入参（max-content 是关键字不是长度）整条被丢弃——关键字只能作
+   min-width/max-width 的直接值，绝不作 min()/max()/clamp() 入参（§7.24 通则） */
+li.xhs-breadcrumb-section + li.xhs-breadcrumb-current span {
+  min-width: 5ch;
+}
+:lang(zh) li.xhs-breadcrumb-section + li.xhs-breadcrumb-current span,
+:lang(ja) li.xhs-breadcrumb-section + li.xhs-breadcrumb-current span {
+  min-width: 2em;
+}
+:lang(ko) li.xhs-breadcrumb-section + li.xhs-breadcrumb-current span {
+  min-width: 1em;
+}
+.xhs-breadcrumb .xhs-breadcrumb-ellipsis {
+  flex: 0 0 auto;
+  font-style: normal;
+  color: var(--color-muted);
+}
+/* 文章所属标签（位于目录下方；抽屉/左栏共用，胶囊风格与左栏标签阵列一致） */
+.xhs-page-tags {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-line);
+}
+.xhs-content {
+  grid-area: content;
+  min-width: 0;
+}
+/* 评论区：位于主列（正文）底部，与正文同宽 */
+.xhs-comments {
+  grid-area: comments;
+  border-top: 1px solid var(--color-line);
+  padding-top: 1.5rem;
+}
+.xhs-comments h3 {
+  font-size: var(--text-base);
+  margin: 0 0 0.75rem;
+  font-family: var(--font-title);
+}
+.xhs-comments .cmt {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--color-line);
+  color: var(--color-fg-soft);
+  font-size: var(--text-sm);
+}
+@media (max-width: 768px) {
+  .xhs-article {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      'content'
+      'comments';
+  }
+  /* 窄屏：正文左侧栏隐藏，目录+标签改由汉堡抽屉（.xhs-sidenav-page）收纳 */
+  .xhs-toc { display: none; }
+}
+
+/* ── 详情页正文 ────────────────────────────── */
+.xhs-title-lg {
+  font-size: var(--text-2xl);
+  margin: 0 0 0.5rem;
+}
+.xhs-postmeta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--color-fg-soft);
+  font-size: var(--text-sm);
+  margin-bottom: 1.5rem;
+}
+.xhs-copy {
+  max-width: 100%;
+}
+.xhs-copy img {
+  border-radius: var(--card-radius);
+}
+
+/* ── 暗色微调（对 feature/darkmode.css 的通用基底做 xhs 专属补充）─ */
+:root[data-theme='dark'] .xhs-search {
+  background: #20272f;
+  color: var(--color-fg);
+}
+:root[data-theme='dark'] .xhs-cover,
+:root[data-theme='dark'] .xhs-card {
+  background-color: var(--color-line);
+  background: var(--color-surface);
+}
+/* 无封面文字排版的暗色适配：深底浅字，保证对比度 */
+:root[data-theme='dark'] .xhs-text-cover {
+  background: #262b33;
+}
+:root[data-theme='dark'] .xhs-text-cover__title {
+  color: var(--color-fg);
+}
+:root[data-theme='dark'] .xhs-text-cover__body {
+  color: var(--color-fg-soft);
+}
+:root[data-theme='dark'] .xhs-card:hover {
+  box-shadow: var(--shadow-md);
+}
+/* 移动端溢出收敛：把布局宽度钉回视口，杜绝文档宽>视口时浏览器自动缩放
+   （自动缩放会将整页压向左侧，右侧露出空白、上滑提示随之视觉偏左） */
+@media (max-width: 768px) {
+  html, body {
+    overflow-x: hidden;
+  }
+}

@@ -1,0 +1,219 @@
+/*
+  功能层 · infinite scroll 基础样式
+  只承载行为/布局基础（状态提示、sentinel 占位），且全部通过
+  [data-infinite-pagination] 等 data-* 钩子作用——不写任何风格前缀。
+  各风格的具体观感（间距、颜色、hover 态）由 styles/{style}.css 覆盖
+  [data-infinite-pagination] 分支自行实现，与 search/css.html 解耦模式一致。
+*/
+
+/* 分页区域：固定钉在视口底部（任何滚动位置都可通过跳转控件输入页码）；
+   总高由 --infinite-bar-h 约束，风格层/内容区以该变量让位。
+   left/right 默认为 0（全宽钉底），风格层可按双栏布局覆写
+   --infinite-bar-left / --infinite-bar-right 实现「只覆盖右侧内容栏」。
+   z-index 低于 header（50），高于页面常规内容。 */
+:root {
+  /* 底部跳转条总高（功能层约定尺寸，风格层可覆盖） */
+  --infinite-bar-h: 3.75rem;
+  /* 固定条左右钉入位置：默认全宽；风格层按布局覆写为右栏边界 */
+  --infinite-bar-left: 0;
+  --infinite-bar-right: 0;
+  /* 固定条底部钉入偏移：默认贴视口底（0）；
+     风格层若存在底部常驻栏（如 fixed 版权页脚），覆写为其高度 → 分页条让位其上。 */
+  --infinite-bar-bot: 0;
+}
+[data-infinite-pagination] {
+  position: fixed;
+  left: var(--infinite-bar-left);
+  right: var(--infinite-bar-right);
+  bottom: var(--infinite-bar-bot);
+  z-index: 40;
+  display: block;
+  margin: 0;
+  padding: var(--space-3, 0.75rem) var(--space-4, 1rem);
+  background: var(--color-canvas, #ffffff);
+  border-top: 1px solid var(--color-line, rgba(0, 0, 0, 0.12));
+  box-shadow: 0 -2px 12px rgb(0 0 0 / 0.06);
+  text-align: center;
+}
+
+/* ── 双向分页控件：上一页 | 页码跳转 | 下一页 ─────────── */
+[data-infinite-pagination] .infinite-pagination__controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--space-2, 0.5rem);
+}
+
+/* 通用按钮基础（上一页/下一页/跳转；外观细节由风格层可覆盖） */
+[data-infinite-pagination] .infinite-pagination__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.25rem;
+  padding: 0 var(--space-3, 0.75rem);
+  border: 1px solid var(--color-line, rgba(0, 0, 0, 0.12));
+  border-radius: var(--radius-sm, 6px);
+  background: var(--color-surface, #fff);
+  color: var(--color-fg, inherit);
+  font-size: var(--text-sm, 0.875rem);
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+[data-infinite-pagination] .infinite-pagination__btn:hover:not(.is-muted) {
+  border-color: var(--color-brand, currentColor);
+  color: var(--color-brand, inherit);
+}
+/* 边界态：无上一页/下一页时置灰不可点 */
+[data-infinite-pagination] .infinite-pagination__btn.is-muted {
+  opacity: 0.45;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* 跳转表单：页码输入 + 总页数 + 跳转按钮 */
+[data-infinite-pagination] .infinite-pagination__jump {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1, 0.25rem);
+}
+[data-infinite-pagination] .infinite-pagination__jump-label {
+  font-size: var(--text-sm, 0.875rem);
+  color: var(--color-muted, rgba(0, 0, 0, 0.45));
+}
+[data-infinite-pagination] .infinite-pagination__jump-input {
+  width: 3.5rem;
+  min-height: 2.25rem;
+  padding: 0 var(--space-1, 0.25rem);
+  border: 1px solid var(--color-line, rgba(0, 0, 0, 0.12));
+  border-radius: var(--radius-sm, 6px);
+  background: var(--color-surface, #fff);
+  color: var(--color-fg, inherit);
+  font-size: var(--text-sm, 0.875rem);
+  text-align: center;
+  -webkit-appearance: none;
+  appearance: none;
+}
+[data-infinite-pagination] .infinite-pagination__jump-input:focus-visible {
+  outline: 2px solid var(--color-brand, currentColor);
+  outline-offset: 1px;
+}
+[data-infinite-pagination] .infinite-pagination__jump-total {
+  font-size: var(--text-sm, 0.875rem);
+  color: var(--color-muted, rgba(0, 0, 0, 0.45));
+  white-space: nowrap;
+}
+
+[data-infinite-pagination] [data-infinite-sentinel] {
+  display: block;
+  height: 1px;
+  visibility: hidden; /* 仅作 IntersectionObserver 定位锚点，不占视觉 */
+}
+
+/* 顶部哨兵（JS 注入网格首行）：跨整行 + 1px 透明锚点，
+   避免在 display:grid 网格中占用网格单元格（破坏卡片列布局）。
+   不可用 display:none——零盒模型元素会被 IntersectionObserver 视为永不相交。 */
+[data-infinite-grid] [data-infinite-sentinel-top] {
+  display: block;
+  grid-column: 1 / -1;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  visibility: hidden;
+}
+
+/* 新加载卡片入场动画：触发分页时给出淡入视觉反馈（功能层通用，不涉风格前缀） */
+@keyframes infinite-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+[data-infinite-grid] .infinite-page-enter {
+  animation: infinite-page-in 0.4s ease both;
+}
+
+/* 状态提示槽：固定在分页条上方、与底部上拉颜文字同一垂直槽位居中；
+   加载中（转圈）/ 已全部加载 / 错误 提示都在此槽展示；
+   与上拉颜文字互斥：上拉进行中（body[data-infinite-pulling]）强制隐藏，
+   颜文字随空白区收起后（状态恢复可见）提示才浮现。 */
+[data-infinite-status] {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--infinite-bar-bot, 0) + var(--infinite-bar-h, 3.75rem) + 0.25rem);
+  z-index: 39;
+  display: none;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  text-align: center;
+  white-space: nowrap;
+  max-width: 90vw;
+  margin: 0 auto;
+  pointer-events: none; /* 提示纯展示，不拦截下方内容点击/手势 */
+}
+[data-infinite-pagination][data-state='loading'] [data-infinite-status],
+[data-infinite-pagination][data-state='end'] [data-infinite-status],
+[data-infinite-pagination][data-state='error'] [data-infinite-status] {
+  display: block;
+  color: var(--color-muted, rgba(0, 0, 0, 0.45));
+  animation: infinite-page-in 0.3s ease both;
+}
+/* 上拉进行中：槽位让给空白区颜文字（JS 于空白区显形时挂载该属性）。 */
+body[data-infinite-pulling] [data-infinite-status] {
+  display: none !important;
+}
+
+/* loading 时展示轻量指示器（仅基础内置，风格层可自定义覆盖） */
+[data-infinite-pagination][data-state='loading'] [data-infinite-status]::before {
+  content: '';
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-right: 0.4em;
+  vertical-align: -0.15em;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: infinite-spin 0.7s linear infinite;
+}
+
+@keyframes infinite-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── 底部上拉空白区：贴尾部继续上滑时从视口下方拉出 ────────
+   文档流内元素（挂 body 末尾），高度由 JS 随手势写入；
+   背景默认继承页面背景色（JS 读取注入），提示文字随空白区
+   从视口底部露出，回弹归零后被页面内容遮回画面外。
+   仅功能层基础样式（定位/裁剪/文本布局），观感配色由风格层覆盖。 */
+[data-infinite-pull] {
+  height: 0;
+  overflow: hidden;
+  position: relative;
+}
+[data-infinite-pull] [data-infinite-pull-inner] {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  /* 抬到固定跳转条之上：距底部留出跳转条高度+小余量，文字从条上方露出 */
+  padding-bottom: calc(var(--infinite-bar-bot, 0) + var(--infinite-bar-h, 3.75rem) + 0.25rem);
+  pointer-events: none;
+}
+[data-infinite-pull] [data-infinite-pull-text] {
+  font-size: var(--text-sm, 0.875rem);
+  line-height: 1.6;
+  text-align: center;
+  white-space: nowrap;
+  max-width: 90vw;
+  opacity: 1; /* 实际透明度由 JS 随手势写入（半透明起步渐增） */
+}

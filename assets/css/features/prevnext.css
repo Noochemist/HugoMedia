@@ -1,0 +1,143 @@
+/* Phase 3 · features/prevnext.css — 文章上下篇导航 + 回顶部按钮（功能层，开关 prevNext）。
+   宽屏（默认）：上一篇/下一篇固定钉在页面下方左右两角（不随滚动），圆形胶囊带文字标签，半透明；
+   窄屏（≤768px）：转为屏幕中央左右边缘的半透明箭头（隐藏文字标签）；回顶部按钮
+   钉在右下角、固定页脚上方，样式与上下篇圆钮一致；
+   窄屏点正文中央区域 → body.chrome-hidden → 箭头+顶部导航+页脚 整体隐藏/出现，
+   回顶部按钮同步下移至屏幕最底部占据页脚位置。
+   功能层只声明通用类 .page-prevnext* / .page-totop，观感变量由风格层覆写。 */
+.page-prevnext__link {
+  position: fixed;
+  z-index: 35; /* 高于正文/页脚分层，低于顶栏(50)/抽屉(60)/遮罩(55) */
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.25rem;
+  padding: 0 0.875rem;
+  border: 1px solid var(--color-line, rgba(0, 0, 0, 0.12));
+  border-radius: 999px;
+  background: var(--color-surface, #fff);
+  color: var(--color-fg, inherit);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  font-size: 0.875rem;
+  line-height: 1;
+  text-decoration: none;
+  transition: opacity 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+/* ── 状态反馈（上下篇箭头 + 回顶部 共用同一套选择器组，观感一致）──
+   半透明为通用态；hover 仅给真指针（触屏防粘滞）；按压即时反馈由
+   :active 与 .is-pressed 并用（JS 于 pointerdown 同步加 .is-pressed——
+   触屏极短点按下 :active 可能不绘制帧，类保证必现；快进 80ms、慢出 0.3s） */
+.page-prevnext__link,
+.page-totop { opacity: 0.55; }
+
+@media (hover: hover) {
+  .page-prevnext__link:hover,
+  .page-totop:hover {
+    border-color: var(--color-brand, currentColor);
+    color: var(--color-brand, inherit);
+    opacity: 1;
+  }
+}
+
+.page-prevnext__link:active,
+.page-prevnext__link.is-pressed,
+.page-totop:active,
+.page-totop.is-pressed {
+  border-color: var(--color-brand, currentColor);
+  color: var(--color-brand, inherit);
+  opacity: 1;
+  transition-duration: 80ms; /* 按下立即变亮、务必看得见；松手走 0.3s 平滑淡回 */
+}
+.page-prevnext__prev {
+  left: var(--page-prevnext-prev-left, 1.5rem);
+  bottom: calc(var(--footer-h, 3.75rem) + 1rem);
+}
+.page-prevnext__next {
+  right: var(--page-prevnext-next-right, 1.5rem);
+  bottom: calc(var(--footer-h, 3.75rem) + 1rem);
+}
+.page-prevnext__ico { display: inline-flex; }
+.page-prevnext__ico svg { width: 1.15em; height: 1.15em; }
+
+/* ── 回顶部按钮（prevNext 功能家族 · 窄屏专属）：宽屏隐藏；窄屏钉在
+   页面右下角、固定页脚上方，外观与上下篇圆钮一致；chrome-hidden 时
+   页脚滑出，按钮下移至屏幕最底占据页脚位置（见下方 media 块） ── */
+.page-totop {
+  display: none; /* 宽屏由滚动条承担回顶，不渲染 */
+  position: fixed;
+  right: 0.5rem;
+  bottom: calc(var(--footer-h, 3.75rem) + 0.5rem);
+  z-index: 35; /* 高于正文/页脚分层，低于顶栏(50)/抽屉(60)/遮罩(55) */
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--color-line, rgba(0, 0, 0, 0.12));
+  border-radius: 50%;
+  background: var(--color-surface, #fff);
+  color: var(--color-fg, inherit);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  line-height: 1;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  transition: opacity 0.3s ease, color 0.3s ease, border-color 0.3s ease, bottom 0.3s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+/* 指针点击后按钮会保留焦点：不显示普通 :focus 描边，键盘 :focus-visible 圆环保留 */
+.page-totop:focus { outline: none; }
+.page-totop:focus-visible {
+  outline: 2px solid var(--color-accent, #ff2442);
+  outline-offset: 2px;
+}
+.page-totop__ico { display: inline-flex; }
+.page-totop__ico svg { width: 1.15em; height: 1.15em; }
+
+/* ── 窄屏（≤768px）：中央左右边缘半透明箭头 + 点正文切换 UI 显隐 ── */
+@media (max-width: 768px) {
+  .page-prevnext__link {
+    top: 50%;
+    bottom: auto;
+    transform: translateY(-50%);
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border-radius: 50%;
+    background: var(--color-surface, #fff);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+  .page-prevnext__prev { left: 0.5rem; }
+  .page-prevnext__next { right: 0.5rem; }
+  .page-prevnext__label { display: none; }
+
+  /* 回顶部按钮：窄屏才现身（毛玻璃圆钮，样式与上下篇一致）；
+     极简阅读（chrome-hidden）时页脚滑出，按钮下移至屏幕最底部占据页脚位置 */
+  .page-totop {
+    display: inline-flex;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+  body.chrome-hidden .page-totop {
+    bottom: 0.5rem;
+  }
+
+  /* 顶栏 / 页脚 随 body.chrome-hidden 滑出隐藏（稳性过渡，悬停态归位） */
+  body > header[data-floating-nav],
+  body > footer {
+    transition: transform 0.3s ease;
+  }
+  body.chrome-hidden > header[data-floating-nav] {
+    transform: translateY(-100%);
+  }
+  body.chrome-hidden > footer {
+    transform: translateY(100%);
+  }
+  body.chrome-hidden .page-prevnext__link {
+    opacity: 0;
+    pointer-events: none;
+  }
+}

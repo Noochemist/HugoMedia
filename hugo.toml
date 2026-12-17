@@ -1,0 +1,401 @@
+# ═══════════════════════════════════════════════════════════
+# HugoMedia 主题 · Hugo Configuration Reference（cross.dsv4f 版）
+# HugoMedia = Hugo + social media，五种社交风格一键切换
+# 五种社交风格可通过 [params.style] 一键切换
+# 本文件为 hugo.example.toml 的修正版（原版备份为 hugo.example.seed_code.toml）
+# ═══════════════════════════════════════════════════════════
+
+# ───────────────────────────────────────────────────────────
+# 基础配置
+# ───────────────────────────────────────────────────────────
+baseURL = "https://example.org/"
+# 多语言：中文为主（默认），英文为辅，可扩展更多语言。
+# 采用"不同语言不同 contentDir"，各语言内容互不干扰。
+# 官方文档：https://gohugo.io/content-management/multilingual/
+# 说明：语言键 zh-hans / en 即生成路径与 <html lang> 依据，无需再设 locale。
+defaultContentLanguage = "zh-hans"
+
+[languages]
+  [languages.zh-hans]
+    title        = "My HugoMedia Blog"
+    contentDir   = "content/zh-hans"
+    label        = "中文"       # 语言切换器显示名
+    weight       = 1           # 排序，越小越靠前（默认语言）
+    [languages.zh-hans.params]
+      shortLabel = "中"        # 语言切换按钮简短标签（省略则为 label）
+  [languages.en]
+    title        = "My HugoMedia Blog EN"
+    contentDir   = "content/en"
+    label        = "English"
+    weight       = 2
+    [languages.en.params]
+      shortLabel = "En"
+    # 扩展更多语言：追加一个 [languages.xx] 块 + 对应 contentDir 即可
+# 注意：theme = "." 表示本目录即主题（主题仓库场景）。
+# 若此配置放在 exampleSite 中，需改为真实主题名，例如 theme = "HugoMedia"。
+theme = "."
+
+# ───────────────────────────────────────────────────────────
+# 菜单与导航（Hugo 原生 [[menu.main]]）
+# 动态加载：删掉某一项 → 导航中没有；新增某一项 → 自动出现。
+# pageRef 指向 content/ 下的一级目录（Section），如 /posts → content/posts/。
+# 常用字段：
+#   name / title  显示名或 i18n 翻译键
+#   pageRef       页面引用（推荐，非硬编码 URL）
+#   weight        升序排序
+#   pre / post    在链接文本前/后插入 HTML（常用于图标）
+#   identifier    唯一标识（当前页高亮时用到）
+#   parent        父菜单标识（用于子菜单分组）
+# 当前页高亮可用 menu.IsMenuCurrent / Page.HasMenuCurrent 判断。
+# 多语言：name 填 i18n 键（见 i18n/zh-hans.toml 与 en.toml），
+#        Hugo 会按当前语言自动翻译；缺翻译时回退显示键本身。
+# 注意：原生 menu 是站点级（全局），所有风格共享同一组条目；
+#       风格差异仅体现在渲染位置/样式（顶栏水平 vs 侧栏垂直）。
+#       图标建议用 pre/post 或菜单项的 .Params 扩展。
+# 图标存放目录（assets/icons/）：
+#   icons/nav/{identifier}.svg            通用图标（所有风格共享），如 nav/home.svg
+#   icons/nav/{style}/{identifier}.svg    风格专属图标（如 nav/xhs/），
+#                                        缺失时自动回退 icons/nav/{identifier}.svg；
+#                                        两者均缺失时该导航项不显示图标。
+# ───────────────────────────────────────────────────────────
+[[menu.main]]
+  identifier = "home"
+  name       = "home"
+  pageRef    = "/"
+  weight     = 10
+
+[[menu.main]]
+  identifier = "posts"
+  name       = "posts"
+  pageRef    = "/posts"
+  weight     = 20
+
+[[menu.main]]
+  identifier = "about"
+  name       = "about"
+  pageRef    = "/about"
+  weight     = 60
+
+[[menu.main]]
+  identifier = "collects"
+  name       = "collects"
+  pageRef    = "/collects"
+  weight     = 30
+
+# 以下为可选导航项，取消注释即可启用（对应 content/ 下需有同名文件夹）
+# [[menu.main]]
+#   identifier = "recommends"
+#   name       = "recommends"
+#   pageRef    = "/recommends"
+#   weight     = 40
+[[menu.main]]
+  identifier = "projects"
+  name       = "projects"
+  pageRef    = "/projects"
+  weight     = 50
+
+[[menu.main]]
+  identifier = "coding"
+  name       = "coding"
+  pageRef    = "/coding"
+  weight     = 35
+
+# ───────────────────────────────────────────────────────────
+# 输出格式
+# ───────────────────────────────────────────────────────────
+# swup SPA 方案直接 fetch HTML 替换 <main>，无需 JSON 输出格式
+[pagination]
+  pagerSize = 9
+  path = 'page'
+[outputs]
+  home    = ["HTML", "RSS"]
+  page    = ["HTML"]
+  section = ["HTML", "RSS"]
+  taxonomy = ["HTML", "RSS"]
+
+# RSS 全文输出
+[outputFormats.RSS]
+  mediatype = "application/rss+xml"
+
+# ───────────────────────────────────────────────────────────
+# 构建管道
+# ───────────────────────────────────────────────────────────
+[build]
+  writeStats = false
+  cacheDir = ".cache"
+
+# ───────────────────────────────────────────────────────────
+# Hugo Pipes (CSS / JS 处理)
+# ───────────────────────────────────────────────────────────
+[params]
+  # 主题风格选择 —— 核心参数
+  # 可选值: "xhs" | "zhihu" | "wechat" | "medium" | "quora"
+  # 切换此参数即可更换整站社交风格
+  style = "xhs"
+
+  # ── 站点头像 ────────────────────────────────────
+  # 顶部导航最左端圆形头像（CSS 圆形遮罩自动裁剪），头像右侧为站名。
+  # 图片约定放在 assets/images/ 目录；省略 avatar 时使用主题内置 images/avatar.jpg。
+  # 值不写目录：avatar = "logo.png"     → assets/images/logo.png
+  # 也可填写含目录的相对路径：avatar = "brand/logo.png" → assets/brand/logo.png
+  # avatar = "logo.png"
+
+  # ── 字体配置 ───────────────────────────────────────────
+  # 支持系统字体、web font、自托管字体
+  # 推荐用 CSS 字体栈组合。
+  #
+  # 【语言与字体变量的关系——建议】
+  # 无需为"中/英/日/韩"分别各建一套 title/body 变量。浏览器的字体回退按"字符"
+  # 逐字挑选：某字符在栈内第一个字体没有字形时，会自动顺延到下一个字体。因此
+  # 正确做法是把各脚本字体写进【同一个栈】：拉丁字体在最前 → zh-Hans/Hant →
+  # ja → ko → 通用字体族。这样一套变量即可覆盖中英日韩混排，配置短小、
+  # 无需按文章语言切换或注入额外变量。
+  #
+  # 仅当确需"按语言差异化"(如日文站想单独用一款日文字体的省略注音等)时，
+  # 才追加 title_ja / body_ja 之类的覆盖变量，并在 CSS 中按 lang 属性定向应用——
+  # 属进阶用法；默认开箱即用用不到。
+  [params.fonts]
+    # 文章标题、H1-H3
+    title = '"Helvetica Neue", "Arial", "PingFang SC", "Hiragino Sans GB", "Source Han Sans SC", "Noto Sans SC", "Noto Sans TC", "Noto Sans JP", "Noto Sans KR", sans-serif'
+    # 正文段落
+    body  = '"Georgia", "PingFang SC", "Hiragino Sans GB", "Source Han Sans SC", "Noto Sans SC", "Noto Sans TC", "Noto Sans JP", "Noto Sans KR", serif'
+    # 导航栏、菜单、按钮
+    nav   = '"Helvetica Neue", "Arial", "PingFang SC", "Hiragino Sans GB", "Source Han Sans SC", "Noto Sans SC", "Noto Sans TC", "Noto Sans JP", "Noto Sans KR", sans-serif'
+    # 代码块（等宽字体，通常无需 CJK 变体）
+    code  = '"JetBrains Mono", "Fira Code", "SF Mono", Menlo, monospace'
+
+  # ── 功能开关 ────────────────────────────────────────────
+  [params.features]
+    darkMode      = true     # 暗黑模式切换
+    spa           = true     # SPA 无刷新导航 (swup)
+    search        = true     # 站内搜索 (Pagefind / 本地索引)
+    toc           = true     # 文章目录 TOC
+    readingTime   = true     # 阅读时间 / 字数统计
+    syntaxHighlight = true   # 代码语法高亮 (Chroma)
+    codeCopy      = true     # 代码块复制按钮
+    math          = true     # KaTeX 数学公式 (客户端渲染)
+    mermaid       = true     # Mermaid 图表 (客户端渲染)
+    comments      = true     # 评论系统
+    socialLinks   = true     # 社交链接
+    i18n          = true     # 多语言切换（遍历 languages，支持任意多种）
+    viewToggle    = true     # 网格/列表视图切换（顶栏按钮，localStorage 持久化）
+    share         = true     # 文章页顶栏分享按钮（替代视图切换按钮）
+    infiniteScroll = true    # 列表页滑动加载分页（服务端分页 + 前端追加卡片）
+    prevNext      = true     # 文章页上下篇导航（宽屏固定角标；窄屏中央边缘半透明箭头 + 点正文切换 UI 显隐）
+    printFriendly = true     # 打印友好样式
+    accessible    = true     # 无障碍增强 (ARIA / focus)
+    analytics     = false    # 分析统计占位
+
+  # ── SEO / 元数据 ────────────────────────────────────────
+  [params.meta]
+    description = "一个基于 HugoMedia 主题的博客，支持五种社交风格切换"
+    keywords    = ["blog", "hugo", "redstyle"]
+    author      = "Your Name"
+    # ogImage：默认社交分享图。优先级：页面 bundle 的 og.* > 本项 > assets/images/favicon.png。
+    # 推荐 1200×630 的 PNG/JPG，置于站点 static/images/og-default.png 后取消注释即可生效。
+    # ogImage     = "/images/og-default.png"
+    # twitterSite / twitterCreator：Twitter 卡片账号（可选，形如 "@site"）。
+    # twitterSite    = "@site"
+    # twitterCreator = "@author"
+
+  # ── 作者卡片 ────────────────────────────────────────────
+  [params.author]
+    name        = "Your Name"
+    avatar      = "/images/avatar.jpg"
+    bio         = "热爱分享，关注技术、设计与生活"
+    location    = "Earth"
+    email       = "me@example.org"
+
+  # ── 社交链接 ────────────────────────────────────────────
+  # 图标机制：键名与 assets/icons/socials/{键名}.svg 文件名一一对应，按平台键直接内联读取。
+  # 若新增社交平台缺少图标：把图标 SVG 放入 assets/icons/socials/ 文件夹，
+  # 并以该平台的键名命名文件（如 wechat → wechat.svg）即可自动显示；
+  # 无图标时该项回退为纯文字链接，不影响展示。
+  [params.social]
+    # 国内平台（写全名或统一分词，用于 icon 与 aria-label）
+    douyin      = "douyin.com/example"                       # 抖音
+    kuaishou    = ""                       # 快手
+    bilibili    = ""                       # B站
+    xiaohongshu = ""                       # 小红书
+    zhihu       = ""                       # 知乎
+    toutiao     = ""                       # 头条
+    # 个人博客
+    blog        = ""                       # 个人博客
+    # 国外平台
+    youtube     = ""                       # YouTube
+    tiktok      = ""                       # TikTok
+    lemmy       = ""                       # Lemmy
+    # 其他 / 站内
+    github      = "https://github.com/yourname"
+    twitter     = "https://twitter.com/yourname"
+    mastodon    = ""
+    email       = "mailto:me@example.org"
+    rss         = "/index.xml"
+    # 以下平台已内置图标，需要时取消注释并填入链接即可（键名即图标文件名）：
+    # wechat      = ""                     # 微信
+    # qq          = ""                     # QQ
+    # telegram    = ""                     # Telegram
+    # alipay      = ""                     # 支付宝
+    # taobao      = ""                     # 淘宝
+    # xigua       = ""                     # 西瓜视频
+    # vigo        = ""                     # 火山小视频
+    # huoshanzhibo = ""                    # 抖音火山
+    # fanqiexiaoshuo = ""                  # 番茄小说
+    # facebook    = ""                     # Facebook
+    # apple       = ""                     # Apple
+    # google      = ""                     # Google
+    # lark        = ""                     # 飞书
+    # paypal      = ""                     # PayPal
+    # sketch      = ""                     # Sketch
+    # tumblr      = ""                     # Tumblr
+
+  # ── 分享（文章页顶栏）────────────────────────────────
+  # 与 [params.social] 解耦：social 展示站点所有者的社交账号入口；
+  # 本列表是“把当前文章转发到访客的社交账号”的分享端点，按此顺序渲染按钮，
+  # 应只包含有公开网页分享端点的平台（feature 全站点可访时保证每条都可跳转）。
+  # 英文官方 sharer URL 见 assets/js/features/share.js → SHARE_URLS；
+  # 平台无公开网页分享接口（如小红书/知乎/微信）不做分享按钮——它们的分享
+  # 必须在对应 App 内完成，网页无法调起，已从默认列表移除。
+  # 键名与 assets/icons/socials/{键名}.svg 对应；图标缺失回退纯文字。
+  # 分享 URL 由前端按当前文章链接 + 标题动态拼接（映射见 assets/js/features/share.js，
+  # 新增平台：确保图标 + i18n 键 + SHARE_URLS 各就位后在列表启用）。
+  # qq = “分享到 QQ 聊天”（connect.qq.com 组件，非 QQ 空间）；mastodon 落在实例 compose 页；
+  # 其余为各平台官方分享端点。缺图标时在 assets/icons/socials/{键}.svg 补齐。
+  [params.share]
+    platforms = ["weibo", "qq", "x", "reddit", "mastodon", "facebook", "telegram", "linkedin", "whatsapp"]
+
+  # ── 评论系统 ────────────────────────────────────────────
+  # provider: "giscus" | "utterances" | "twikoo" | "waline" | "disqus" | "custom"
+  # 除 custom 外都只输出挂载点 #comments + data-comments-*，由 features/comments.js
+  # 注入客户端并处理 SPA 换页重挂；custom 改为读文章 front matter 的 commentsHtml 直接注入。
+  # 各 provider 需要的关键项：
+  #   giscus     → giscusRepo / giscusRepoId / giscusCategory / giscusCategoryId
+  #                （须为公开仓库且启用 Discussions）
+  #   utterances → utterancesRepo（须为公开仓库，GitHub Issues 存评论）
+  #   twikoo     → twikooEnvId（自托管后端地址，如 Cloudflare Workers / Vercel）
+  #   waline     → walineServerUrl（自托管后端地址，如 "https://comments.example.com"）
+  #   disqus     → disqusShortname
+  # i18nCommentShare 控制多语言评论的分立/合并（评论系统公共参数，当前仅 giscus 已实现，
+  # 其余系统该特性留日后实现）：
+  #   "off" → 分立评论：各语言版本的讨论互相独立，互不串台（默认）
+  #   "on"  → 合并评论：所有语言版本的同一篇文章共享同一份讨论，
+  #           任一语言下的评论都会同步显示在所有语言页面
+  [params.comments]
+    provider  = "giscus"
+    giscusRepo      = ""
+    giscusRepoId    = ""
+    giscusCategory  = ""
+    giscusCategoryId = ""
+    i18nCommentShare = "off"
+    utterancesRepo  = ""
+    twikooEnvId     = ""
+    walineServerUrl = ""
+    disqusShortname = "your-disqus-shortname"
+
+  # ── 风格专属参数 ────────────────────────────────────────
+  # 小红书：瀑布流列数、卡片封面比例
+  [params.styleOptions.xhs]
+    gridColumns    = 5      # 1440px 以下自动减列
+    cardRatio      = "3/4"  # 默认卡片封面比例
+    showCategoryBar = true
+
+  # 知乎：热榜是否显示
+  [params.styleOptions.zhihu]
+    showHotList    = true
+    answerCollaps  = true   # 长回答默认折叠
+
+  # Medium：目录 sticky 滚动
+  [params.styleOptions.medium]
+    stickyToc      = true
+    maxContentWidth = 680
+
+  # Quora：三栏布局
+  [params.styleOptions.quora]
+    showRightRail  = true
+
+  # 公众号：最大宽度
+  [params.styleOptions.wechat]
+    maxContentWidth = 677
+    showAuthorBar   = true
+
+  # ── 暗黑模式 ────────────────────────────────────────────
+  [params.dark]
+    defaultMode = "auto"    # "auto" | "light" | "dark"
+    # "auto": 跟随系统 prefers-color-scheme
+    # "light": 强制亮色
+    # "dark": 强制暗色
+
+# ───────────────────────────────────────────────────────────
+# Markdown 渲染
+# ───────────────────────────────────────────────────────────
+[markup]
+  [markup.goldmark.renderer]
+    unsafe = false    # 保持关闭（更安全）。KaTeX 为构建时渲染、Mermaid 走短代码，通常无需全站内联 HTML
+    # 仅当你的自定义短代码确实需要输出内联 HTML 时，才把上面改为 unsafe = true
+  [markup.highlight]
+    codeFences = true
+    guessSyntax = true
+    lineNos = false
+    tabWidth = 4
+    # Chroma 语法高亮主题 (对应代码高亮文件)
+    style = "monokai"
+
+# ───────────────────────────────────────────────────────────
+# 模块依赖
+# ───────────────────────────────────────────────────────────
+[module]
+  [module.hugoVersion]
+    extended = true
+    min = "0.140.0"
+
+# ───────────────────────────────────────────────────────────
+# 安全：放行 npm 依赖的读取（swup 等由 Hugo js.Build 从 node_modules 打包）
+# ⚠️ 注意：Hugo 出于安全考虑【不会】合并主题配置里的 [security] 段，
+# 请把下面这段复制到【你的站点】hugo.toml（而非主题内）才能生效。
+# 默认 allowread = ['.'] 只允许读取站点工作目录；当主题位于工作目录之外
+# （Hugo Modules 缓存 / exampleSite 符号链接）时，需加入主题 node_modules：
+#
+#   [security]
+#     [security.node]
+#       [security.node.permissions]
+#         allowread = ['.', '../node_modules']
+#
+# 若主题以子模块方式放在站点 themes/ 目录下，则默认 '.' 已覆盖，无需此配置。
+# ───────────────────────────────────────────────────────────
+
+# swup 通过 npm 安装，Hugo js.Build 从 node_modules 打包
+# 需要先执行: npm init && npm install swup @swup/preload-plugin @swup/scroll-plugin
+
+# ───────────────────────────────────────────────────────────
+# 服务器
+# ───────────────────────────────────────────────────────────
+[server]
+  port = 1313
+  disableFastRender = false
+
+# ───────────────────────────────────────────────────────────
+# 分类与标签
+# 主题不声明任何 taxonomy，完全依赖 Hugo 默认的 categories 和 tags。
+# 因此这里没有 [taxonomies] 配置段，保持默认即可。
+# ───────────────────────────────────────────────────────────
+
+# ───────────────────────────────────────────────────────────
+# RSS
+# ───────────────────────────────────────────────────────────
+[services.rss]
+  limit = 50
+
+# ───────────────────────────────────────────────────────────
+# 图片处理 (响应式 srcset)
+# ───────────────────────────────────────────────────────────
+[imaging]
+  resampleFilter = "Lanczos"
+  # 注意：v0.163 起 quality/hint 不再用顶层键，需按格式分别设置（旧键已弃用）
+  [imaging.jpeg]
+    quality = 85
+  [imaging.webp]
+    quality = 85
+    hint = "photo"
+  [imaging.avif]
+    quality = 85
+    hint = "photo"

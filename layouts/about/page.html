@@ -1,0 +1,17 @@
+{{- /* 关于页：直接复用 Section 页面布局（与 section-xhs.html 头部结构完全一致——
+     同一 .xhs-layout/.xhs-section-head/.xhs-section-title/.xhs-section-desc，
+     标题与正文位置与列表页相同，SPA 互切时不产生文字跳变）。
+     不渲染 <article>（目录/评论/文章头一概没有）；左侧导航常驻。
+     body 类：define body-state 直出 is-list（baseof 默认按 .IsPage），
+     JS syncSidenav 因容器内无 article 换页同步为 is-list —— 服务端与客户端双侧一致。 */}}
+{{ define "body-state" }}is-list{{ end }}
+{{ define "main" }}
+<div class="xhs-layout">
+  <section>
+    <header class="xhs-section-head">
+      {{- with .Title }}<h1 class="xhs-section-title">{{ . }}</h1>{{ end }}
+      {{- with .Content }}<div class="xhs-section-desc">{{ . }}</div>{{ end }}
+    </header>
+  </section>
+</div>
+{{ end }}

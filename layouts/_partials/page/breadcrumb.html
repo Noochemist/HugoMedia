@@ -1,0 +1,33 @@
+{{- /* page/breadcrumb.html 文章页面包屑（仅左侧栏/窄屏抽屉渲染，不出现于其他页面）：
+     层级：首页 > 一级 Section > ...中间层级... > 当前文章标题。
+     一级 Section 指 Content 根目录下的内容目录（如 文章/编程/合集）；
+     中间层级为 Section 下的子目录（如 成语合集/笑话合集），可能不存在。
+     省位策略：无中间层级（链 ≤3 节点）时完整显示；一旦存在中间层级（≥4 节点）
+     即折叠为省略符 —— 窄侧栏空间不足，中间优先省略，避免长标题互相挤压。
+     各节点文本超长由 CSS 逐项省略（text-overflow:ellipsis），完整文本经 title 悬浮可见。 */}}
+{{- $chain := partial "page/breadcrumb-chain.html" . }}
+{{- $len := len $chain }}
+<nav class="xhs-breadcrumb" aria-label="{{ i18n "breadcrumb" | default "面包屑" }}">
+  <ol>
+    {{- if le $len 3 }}
+      {{- range $i, $item := $chain }}
+        {{- if eq $i (sub $len 1) }}
+          <li class="xhs-breadcrumb-current" aria-current="page" title="{{ $item.LinkTitle }}"><span>{{ $item.LinkTitle }}</span></li>
+        {{- else if $item.IsHome }}
+          <li><a href="{{ $item.RelPermalink }}" title="{{ i18n "home" }}">{{ i18n "home" }}</a></li>
+        {{- else }}
+          <li><a href="{{ $item.RelPermalink }}" title="{{ $item.LinkTitle }}">{{ $item.LinkTitle }}</a></li>
+        {{- end }}
+      {{- end }}
+    {{- else }}
+      {{- $home := index $chain 0 }}
+      {{- $section := index $chain 1 }}
+      {{- $current := index $chain (sub $len 1) }}
+      <li><a href="{{ $home.RelPermalink }}" title="{{ i18n "home" }}">{{ i18n "home" }}</a></li>
+      <li class="xhs-breadcrumb-section" title="{{ $section.LinkTitle }}">
+        <a href="{{ $section.RelPermalink }}">{{ $section.LinkTitle }}</a><span class="xhs-breadcrumb-ellipsis" aria-hidden="true" title="中间层级已省略">…</span>
+      </li>
+      <li class="xhs-breadcrumb-current" aria-current="page" title="{{ $current.LinkTitle }}"><span>{{ $current.LinkTitle }}</span></li>
+    {{- end }}
+  </ol>
+</nav>

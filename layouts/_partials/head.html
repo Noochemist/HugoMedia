@@ -1,0 +1,32 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{{- with resources.Get "images/favicon.png" }}
+<link rel="icon" type="image/png" href="{{ .RelPermalink }}">
+<link rel="apple-touch-icon" href="{{ .RelPermalink }}">
+{{- end }}
+<title>{{ if .IsHome }}{{ site.Title }}{{ else }}{{ printf "%s | %s" .Title site.Title }}{{ end }}</title>
+{{- /* RSS 自动发现 (3.15) */}}
+{{- with .OutputFormats.Get "RSS" }}<link rel="alternate" type="application/rss+xml" title="RSS" href="{{ .RelPermalink }}">{{ end }}
+{{- /* SEO / OpenGraph / Schema (3.5) */}}
+{{ partialCached "head/meta.html" . .RelPermalink }}
+{{- $fonts := site.Params.fonts | default dict }}
+{{- $fontTitle := index $fonts "title" | default `"Helvetica Neue","Arial","PingFang SC","Hiragino Sans GB","Source Han Sans SC","Noto Sans SC",sans-serif` }}
+{{- $fontBody   := index $fonts "body"   | default `"Georgia","PingFang SC","Hiragino Sans GB","Source Han Sans SC","Noto Sans SC",serif` }}
+{{- $fontNav    := index $fonts "nav"    | default `"Helvetica Neue","Arial","PingFang SC","Hiragino Sans GB","Source Han Sans SC","Noto Sans SC",sans-serif` }}
+{{- $fontCode   := index $fonts "code"   | default `"JetBrains Mono","Fira Code","SF Mono",Menlo,monospace` }}
+<style>
+:root{
+  --font-title: {{ $fontTitle | safeCSS }};
+  --font-body: {{ $fontBody | safeCSS }};
+  --font-nav: {{ $fontNav | safeCSS }};
+  --font-code: {{ $fontCode | safeCSS }};
+}
+</style>
+{{ partialCached "head/css.html" . }}
+{{ partialCached "head/js.html" . }}
+{{- /* 客户端渲染特性（KaTeX/Mermaid）：按需 loader 须置于 swup 容器 #main-content 之外。
+      swup 换页只替换容器内 HTML，内嵌 <script> 不会被执行；两特性由 features/katex.html、
+      features/mermaid.html 的 loader 检测正文有公式/图表才动态注入本地打包产物，
+      并以 script onload + theme:content-replaced 随 SPA 换页重渲染。 */}}
+{{ partial "features/katex.html" . }}
+{{ partial "features/mermaid.html" . }}
