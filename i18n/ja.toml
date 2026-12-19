@@ -58,10 +58,8 @@
   other = "シェア"
 [shareTo]
   other = "シェア先"
-[shareNative]
-  other = "その他"
-[shareNativeUnsupported]
-  other = "システム共有を利用できません。リンクをコピーしました"
+[shareDownload]
+  other = "PDF をダウンロード"
 [share_twitter]
   other = "Twitter"
 [share_facebook]

@@ -97,12 +97,35 @@ Drop a `cover.*` file into a post's leaf bundle and it is picked up automaticall
 `[params.author]` 配置名称/头像/简介/邮箱；`[params.social]` 覆盖国内外主流平台，留空即不显示对应图标。
 
 ### 站内搜索 / Site Search
-[Pagefind](https://pagefind.app) 离线索引（`pagefind.yml` 位于主题根，全量扫描 HTML、索引范围由页面标记把关），支持空格多关键字模糊匹配、五语分词与命中高亮，无需外部服务。主题内置 `npm run build` 已串联 `hugo` 与 `pagefind`——文章页自动只索引正文、非文章页自动排除，**新增/移动 Content 子目录无需改配置**。
+站内搜索基于 [Pagefind](https://pagefind.app)，支持多关键字模糊匹配、多语言分词与命中高亮，离线生成索引，无需外部服务。构建时手动执行一次命令即可完成搜索索引的生成（搜索框与结果页由主题自动接入，无需其他配置）。
 
-在第 3 方站点中使用时：把主题根 `pagefind.yml` 复制到你的站点根，将 `site:` 改为构建输出目录（如 `public`），并在站点根运行 `npx pagefind` 即可。
+**1. 运行主题自带的示例站点**
+
+在主题根目录执行：
+
+```bash
+npm run build
+```
+
+该命令会先构建示例站点，再自动生成搜索索引（索引产物位于 `exampleSite/public/pagefind/`）。构建完成后直接在浏览器打开示例站点即可使用站内搜索。
+
+**2. 在你自己用本主题搭建的站点中使用**
+
+先执行 Hugo 构建生成站点产物，再生成索引：
+
+```bash
+hugo
+npx pagefind --site public
+```
+
+执行前请确认：
+
+- Hugo 产物默认输出在 `public/` 目录；如果你的 `hugo.toml` 配置了其他 `publishDir`（发布目录），把 `--site` 改为该目录名，例如 `npx pagefind --site dist`。
+- 命令需要在站点根目录（即与 `hugo.toml` 同级的目录）下执行。
+- 执行环境需要 Node.js（[安装说明](https://nodejs.org/)）；`npx` 会自动调用 Pagefind，无需提前下载。
 
 ### 分享 / Share
-文章页顶栏分享卡片：`[params.share].platforms` 配置平台列表（默认启用 weibo / qq / x / reddit / mastodon / facebook / telegram / linkedin / whatsapp），点击跳转对应分享端点；「更多」按钮调用浏览器原生系统分享，浏览器不支持时自动降级为复制链接。
+文章页顶栏分享卡片：`[params.share].platforms` 配置平台列表（默认启用 weibo / qq / x / reddit / mastodon / facebook / telegram / linkedin / whatsapp），点击跳转对应分享端点；「下载」按钮调用浏览器原生打印（`window.print()`），在打印对话框选择「另存为 PDF」即可将文章保存为文字形式 PDF。
 
 ### 分页 / Pagination & Infinite Scroll
 列表页内置**双向无限滚动 + 页码直达**：上滑加载下一页、回拉加载上一页、分页条直接跳转；无 JS / SEO 抓取时退回传统静态分页链接。

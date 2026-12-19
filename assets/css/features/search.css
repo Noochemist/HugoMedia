@@ -56,13 +56,23 @@
   border-radius: var(--radius-sm, 6px);
   color: var(--color-fg, inherit);
   text-decoration: none;
+  /* 移动端触控不产生点击高亮，避免按压态视觉干扰 */
+  -webkit-tap-highlight-color: transparent;
 }
 .search-ui__result + .search-ui__result {
   margin-top: var(--space-1, 0.25rem);
   border-top: 1px solid var(--color-line, rgba(0,0,0,0.08));
 }
 .search-ui__result:hover {
-  background: var(--color-fg-soft, rgba(0,0,0,0.05));
+  background: var(--color-hover-bg, rgba(0,0,0,0.05));
+}
+/* 全局 a:hover 的下划线（特异性 0,1,1）会压过 .search-ui__result 的 text-decoration:none（0,1,0）。
+   悬停/按压时下划线在 -webkit-line-clamp 截断的正文容器内会渲染成"底部横线、文字被压制"，
+   故用 a.search-ui__result 提升特异性，保证任何按压态都不出现下划线。 */
+a.search-ui__result:hover,
+a.search-ui__result:active,
+a.search-ui__result:focus {
+  text-decoration: none;
 }
 
 .search-ui__result-title {

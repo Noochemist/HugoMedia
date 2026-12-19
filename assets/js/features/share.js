@@ -54,11 +54,7 @@ function refresh() {
     }
   });
 
-  // 3) “更多”按钮 = 系统分享入口，常驻可见。
-  //    点击优先调浏览器原生分享面板；浏览器不支持 Web Share API 时降级为复制链接，
-  //    保证任何环境下按钮都可用、不消失（模板内联 hidden 需清掉）。
-  const native = card.querySelector('[data-share-native]');
-  if (native) native.hidden = false;
+  // 3) “下载 PDF”按钮为浏览器原生打印入口，常驻可见，无需显隐处理。
 }
 
 function close() {
@@ -112,26 +108,14 @@ function alignCard() {
   card.style.right = 'auto';
 }
 
-/** 卡片“更多”（系统分享）：可用则委托浏览器原生分享面板，否则降级复制链接。 */
-async function onNativeShare() {
-  const title = document.title;
-  const url = window.location.href.split(/[?#]/)[0];
-  if (typeof navigator.share === 'function') {
-    try {
-      await navigator.share({ title, text: title, url });
-    } catch (_e) {
-      /* 用户取消分享，保持静默 */
-    }
-  } else {
-    // 浏览器不支持系统分享（常见于 http 非安全上下文 / 旧 WebView）：
-    // 降级复制链接，并给出与「普通复制」不同的说明文案
-    const nativeLabel = $('[data-share-native-label]');
-    copyUrlAndToast(nativeLabel && nativeLabel.textContent.trim());
-  }
+/** 卡片“下载 PDF”：调用浏览器原生打印，用户在打印对话框选择「另存为 PDF」
+    即产出文字形式 PDF（矢量文本、可选中、可搜索）。 */
+function onDownloadPdf() {
+  window.print();
   close();
 }
 
-/** 复制当前链接并弹出轻提示（无端点平台与系统分享降级共用）。 */
+/** 复制当前链接并弹出轻提示（无公开端点的平台共用）。 */
 function copyUrlAndToast(text) {
   const url = window.location.href.split(/[?#]/)[0];
   const done = () => showToast(text);
@@ -184,9 +168,9 @@ export function init() {
     }
     const card = $('[data-share-card]');
     if (!card || !card.classList.contains('is-open')) return;
-    if (e.target.closest('[data-share-native]')) {
+    if (e.target.closest('[data-share-download]')) {
       e.preventDefault();
-      onNativeShare();
+      onDownloadPdf();
       return;
     }
     const link = e.target.closest('[data-share-link]');

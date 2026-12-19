@@ -1,11 +1,14 @@
-# Pagefind 配置（HugoMedia 主题内置；构建时于主题根执行 npx pagefind 读取）
+# Pagefind 配置（HugoMedia 主题内置；纯主题级默认，站点输出目录由构建命令以 --site 注入）
+# ── 站点路径不写在此文件（Pagefind v1.6 起 --site 为必填）──
+#   1. 主题自带构建：cd exampleSite && npx pagefind --site public（见 package.json）。
+#   2. 第三方站点：在自身项目根执行 npx pagefind --site <构建输出目录>，无需复制或修改本文件。
+#      主题以 submodule 更新时不会覆盖任何站点侧搜索配置。
 # ── 自动适配 Content 目录结构（无需随站点目录变动改写本文件）──
 # 1. 不写 glob：Pagefind 默认扫描全部 *.html，新增/移动/嵌套任意内容子目录自动覆盖。
 # 2. 索引范围由页面标记把关（在模板中，不在此文件）：
 #    - 文章页（kind=page）：<div data-pagefind-body> 只索引正文（data-pagefind-title 作标题）。
 #    - 首页/列表/分类等（非 page）：baseof 输出 <html data-pagefind-ignore> 整页排除。
 # 3. exclude_selectors 兜底剔除正文内不需检索的区块（代码块/图表等）。
-site: exampleSite/public
 exclude_selectors:
   - ".highlight"
   - ".xhs-comments"

@@ -1,5 +1,5 @@
 /* Phase 3 · features/share.css — 文章页分享模块视觉
-   语义组件：触发按钮 + 下拉卡片（平台网格 + 系统分享按钮）。
+   语义组件：触发按钮 + 下拉卡片（平台网格 + 下载 PDF 按钮）。
    按钮与视图切换/暗黑切换同款视觉（功能层共享）；卡片视觉由各风格层可继续覆盖。 */
 
 /* ── 按钮显隐切替：文章页显示分享、列表页显示视图切换
@@ -96,7 +96,7 @@ body.has-article .view-toggle { display: none; }
   overflow: hidden;
 }
 
-.share-card__more[hidden] { display: none; }
+.share-card__download[hidden] { display: none; }
 
 .share-card__ico svg {
   display: block;
@@ -104,7 +104,7 @@ body.has-article .view-toggle { display: none; }
   height: 1.2em;
 }
 
-.share-card__more {
+.share-card__download {
   margin-top: var(--space-3, 0.75rem);
   display: flex;
   align-items: center;
@@ -122,17 +122,17 @@ body.has-article .view-toggle { display: none; }
   transition: border-color var(--duration, 0.15s) var(--ease, ease),
               color var(--duration, 0.15s) var(--ease, ease);
 }
-.share-card__more:hover {
+.share-card__download:hover {
   border-color: var(--color-brand, currentColor);
   color: var(--color-brand, currentColor);
 }
-.share-card__more-ico svg {
+.share-card__download-ico svg {
   display: block;
   width: 1em;
   height: 1em;
 }
 
-/* ── 复制链接轻提示（无端点平台复制回执 / 系统分享降级共用）── */
+/* ── 复制链接轻提示（无端点平台复制回执）── */
 .share-toast {
   position: fixed;
   left: 50%;

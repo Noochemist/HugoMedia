@@ -58,10 +58,8 @@
   other = "分享"
 [shareTo]
   other = "分享到"
-[shareNative]
-  other = "更多"
-[shareNativeUnsupported]
-  other = "当前环境不支持系统分享，链接已复制"
+[shareDownload]
+  other = "下载 PDF"
 [share_twitter]
   other = "Twitter"
 [share_facebook]

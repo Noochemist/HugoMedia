@@ -51,6 +51,13 @@ const onClick = (event) => {
     closeDrawer();
     return;
   }
+  // 抽屉打开时点击抽屉外任意处 → 收抽屉。抽屉遮罩为纯视觉层
+  // （pointer-events:none，不让全屏 fixed 层占用触摸滚动链），关闭判定只能
+  // 由 document 级点击承担；点击其它顶栏按钮（如搜索）也属“抽屉外”，一并收起
+  if (bodyHas(DRAWER_OPEN) && !event.target.closest('.xhs-sidenav')) {
+    closeDrawer();
+    return;
+  }
   // 点击搜索区外任意处 → 收起展开的搜索
   if (bodyHas(SEARCH_OPEN) && !event.target.closest(SEL_SEARCH_UI)) closeSearch();
 };
@@ -66,7 +73,8 @@ const ensureBackdrop = () => {
   backdrop = document.createElement('div');
   backdrop.className = 'xhs-nav-backdrop';
   backdrop.setAttribute('aria-hidden', 'true');
-  backdrop.addEventListener('click', closeDrawer);
+  // 遮罩为纯视觉层（CSS 侧 pointer-events:none），不挂任何事件；
+  // 点击抽屉外关闭由 document 级 onClick 判定
   document.body.appendChild(backdrop);
 };
 

@@ -58,10 +58,8 @@
   other = "Share"
 [shareTo]
   other = "Share to"
-[shareNative]
-  other = "More"
-[shareNativeUnsupported]
-  other = "System share unavailable — link copied"
+[shareDownload]
+  other = "Download PDF"
 [share_twitter]
   other = "Twitter"
 [share_facebook]

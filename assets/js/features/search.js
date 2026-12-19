@@ -238,49 +238,55 @@ function fragmentize(text, terms) {
   return frag;
 }
 
-/** 对当前输入执行搜索。 */
+/** 对当前输入执行搜索（同一面板防重入：focusin 与 click 可能短时间内先后命中）。 */
 async function runSearch(ui, term) {
-  const input = $(INPUT_SEL, ui);
-  const text = (term || (input && input.value) || '').trim();
-  if (!text) {
-    // 输入为空不展示下拉；清空输入时即时收起面板，撤回地址栏 ?kw= 并清除正文高亮
-    collapseUi(ui);
-    clearKwFromUrl();
-    clearPageHighlights();
-    return;
-  }
-  openUi(ui);
-  // 输入即高亮当前页正文（无论本页是不是结果目标页），与下拉高亮同步
-  bodyHighlight(extractTerms(input));
-
-  const pf = await loadPagefind();
-  if (!pf) {
-    const box = $(RESULTS_SEL, ui);
-    if (box) {
-      box.classList.add('is-empty');
-      box.innerHTML = '<p class="search-ui__empty">搜索索引未生成（需运行 pagefind 构建）</p>';
+  if (ui.dataset.searching === '1') return;
+  ui.dataset.searching = '1';
+  try {
+    const input = $(INPUT_SEL, ui);
+    const text = (term || (input && input.value) || '').trim();
+    if (!text) {
+      // 输入为空不展示下拉；清空输入时即时收起面板，撤回地址栏 ?kw= 并清除正文高亮
+      collapseUi(ui);
+      clearKwFromUrl();
+      clearPageHighlights();
+      return;
     }
-    return;
-  }
+    openUi(ui);
+    // 输入即高亮当前页正文（无论本页是不是结果目标页），与下拉高亮同步
+    bodyHighlight(extractTerms(input));
 
-  const res = await pf.search(text);
-  const items = res && res.results ? res.results.slice(0, 8) : [];
-  const hydrated = await Promise.all(items.map((it) => it.data && it.data()));
+    const pf = await loadPagefind();
+    if (!pf) {
+      const box = $(RESULTS_SEL, ui);
+      if (box) {
+        box.classList.add('is-empty');
+        box.innerHTML = '<p class="search-ui__empty">搜索索引未生成（需运行 pagefind 构建）</p>';
+      }
+      return;
+    }
 
-  // 拉丁查询词弱结果过滤：Pagefind 会把数学公式里的单字母(如 d/D)
-  // 当作独立 token 命中，导致"中文文章里根本没有这个词"却返回。
-  // 对含拉丁字母/数字的查询，仅保留摘录里确实出现该词的结果。
-  const latinWords = (text.match(/[a-zA-Z][a-zA-Z0-9_-]*/g) || []).filter((w) => w.length >= 2);
-  let list = hydrated.filter(Boolean);
-  if (latinWords.length) {
-    const q = text.toLowerCase();
-    list = list.filter((d) => {
-      const hay = ((d.plain_excerpt || '') + ' ' + (d.meta && d.meta.title || '')).toLowerCase();
-      // 只要摘录文本里实际含查询串（去空格小写），就视为有效命中
-      return q.split(/\s+/).every((w) => hay.includes(w));
-    });
+    const res = await pf.search(text);
+    const items = res && res.results ? res.results.slice(0, 8) : [];
+    const hydrated = await Promise.all(items.map((it) => it.data && it.data()));
+
+    // 拉丁查询词弱结果过滤：Pagefind 会把数学公式里的单字母(如 d/D)
+    // 当作独立 token 命中，导致"中文文章里根本没有这个词"却返回。
+    // 对含拉丁字母/数字的查询，仅保留摘录里确实出现该词的结果。
+    const latinWords = (text.match(/[a-zA-Z][a-zA-Z0-9_-]*/g) || []).filter((w) => w.length >= 2);
+    let list = hydrated.filter(Boolean);
+    if (latinWords.length) {
+      const q = text.toLowerCase();
+      list = list.filter((d) => {
+        const hay = ((d.plain_excerpt || '') + ' ' + (d.meta && d.meta.title || '')).toLowerCase();
+        // 只要摘录文本里实际含查询串（去空格小写），就视为有效命中
+        return q.split(/\s+/).every((w) => hay.includes(w));
+      });
+    }
+    renderResults(ui, list);
+  } finally {
+    delete ui.dataset.searching;
   }
-  renderResults(ui, list);
 }
 
 /** 展开/收起结果面板。 */
@@ -321,6 +327,14 @@ export const init = () => {
         input.focus();
       } else {
         openUi(ui);
+        // 兜底：点击进入但 focusin 未触发（如点击容器周边而非 input 本身）时，
+        // 若输入已有文字而面板内容已被清空，主动重跑搜索，让下拉直接重出，
+        // 无需先敲空格再删除。
+        if (input && input.value.trim()) {
+          const box = $(RESULTS_SEL, ui);
+          const hasContent = box && (box.querySelector('.search-ui__result') || box.classList.contains('is-empty'));
+          if (!hasContent) runSearch(ui);
+        }
       }
     } else {
       // 点击面板外部 → 关闭所有打开的搜索
@@ -341,7 +355,9 @@ export const init = () => {
     const input = event.target.closest(INPUT_SEL);
     if (!input || !input.value.trim()) return;
     const ui = input.closest(UI_SEL);
-    if (!ui || ui.classList.contains('is-active')) return;
+    if (!ui) return;
+    // 面板已展开且已有结果时无需重跑；面板开着但为空（如收走再点入）则重搜。
+    if (ui.classList.contains('is-active') && ui.classList.contains('has-results')) return;
     openUi(ui);
     runSearch(ui);
   };

@@ -438,10 +438,14 @@ body.is-page #xhs-sidenav-main { display: none; }
   display: block;
 }
 
-/* 搜索展开动画：透明上浮渐显（收起时为瞬时切换，无收尾动画） */
+/* 搜索展开动画：透明渐显（收起为瞬时切换，无收尾动画）。
+   注意：keyframes 只允许渐显 opacity，不可加 transform——
+   动画期间祖先 non-none transform 会把 .search-ui__results（≤600px 时为
+   position:fixed）的包含块劫持为该搜索框，导致动画结束跳变回视口定位，
+   出现「小列表闪现再变大」的闪动（宽屏面板是 absolute 且无此动画故无问题）。 */
 @keyframes xhs-search-in {
-  from { opacity: 0; transform: translateY(2px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 /* ── 左侧导航 → 顶部汉堡抽屉（≤768px，与左栏消失断点同步）── */
@@ -454,11 +458,20 @@ body.is-page #xhs-sidenav-main { display: none; }
     left: 0;
     right: 0;
   }
-  body.nav-drawer-open { overflow: hidden; }
+  /* 抽屉为「非模态」浮层：打开时不锁定背景滚动，右侧半遮盖的文章仍可自然
+     滑动浏览（抽屉自身 fixed 不受文档滚动影响，目录滚动区 toc-frame-scroll
+     亦独立）。切勿用 body/html 的 overflow:hidden 锁背景——移动端触摸滚动链
+     在「locked body ↔ 仍可滚的 html 根」间判定会产生「上滑一段即止、须等
+     手势超时重启」的间歇卡顿；维持背景可滚即无此竞态。 */
   .xhs-menu-btn { display: inline-flex; }
 
-  /* 抽屉遮罩：display 常驻、通过 opacity 渐显渐隐（display 无法过渡，
-     非开态以 pointer-events:none 保证不挡交互） */
+  /* 抽屉遮罩：display 常驻、通过 opacity 渐显渐隐（display 无法过渡）。
+     始终 pointer-events:none——遮罩只做纯视觉暗化，绝不接管触摸：
+     一旦让全屏 fixed 层参与触摸，iOS Safari 触摸滚动链便从该层出发，
+     须在「fixed 层 ↔ 文档滚动」间重建取向，表现为上滑一段即止、
+     须等手势超时重启的间歇冻结（桌面触控板走 wheel 不受影响）。
+     让触摸穿透直达文档，滚动链与平时完全一致即无此卡顿。
+     “点击抽屉外关闭”由 features/topbar.js 的 document 级点击判定承担。 */
   .xhs-nav-backdrop {
     display: block;
     position: fixed;
@@ -471,7 +484,15 @@ body.is-page #xhs-sidenav-main { display: none; }
   }
   body.nav-drawer-open .xhs-nav-backdrop {
     opacity: 1;
-    pointer-events: auto;
+    /* 遮罩钉化（与下方抽屉同策略）：opacity:1 纯色层会被 Safari 判为非合成图层面
+       直接并入文档流重绘；移动端触摸滚动时 iOS 将可见 fixed 层临时降级为 absolute，
+       靠低频采样同步位置——滚动快时采样跟不上，表现为上滑一段即止、等超时重启。
+       translateZ(0)+backface-visibility 强制其保持独立合成层、滚动全程钉住不动；
+       （桌面触控板走 wheel、无此降级路径，故不影响桌面行为） */
+    transform: translateZ(0);
+    -webkit-transform: translateZ(0);
+    backface-visibility: hidden;
+    will-change: transform;
   }
 
   /* 左栏由固定侧栏转为左侧滑出抽屉（覆盖上方 768 断点的 display:none）。
@@ -509,8 +530,26 @@ body.is-page #xhs-sidenav-main { display: none; }
     display: flex;
   }
   body.nav-drawer-open .xhs-sidenav {
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
     opacity: 1;
+    /* 抽屉钉化：translateX(0)/opacity:1 在 Safari 下属「身份变换」会被优化折叠回
+       普通绘制层，移动端触摸滚动时该可见 fixed 层须逐帧重绘（降级 absolute 同步），
+       滚动链随之间歇中止；translate3d(0,0,0) + backface-visibility 保住非身份变换、
+       强制更新独立合成层，滚动全程由合成器钉住、不再参与逐帧重绘。
+       与关态 translateX(-105%) 同为矩阵可插值平移，0.4s 进出过渡不受影响。 */
+    backface-visibility: hidden;
+    will-change: transform;
+  }
+
+  /* 抽屉滚动链归零（窄屏专属）：.toc-frame-scroll 通用规则带的
+     overscroll-behavior:contain 在 fixed+transform 容器里由 iOS 断点处理并不可靠——
+     触摸在抽屉/抽屉邻域起势时会把手势锁给目录滚动区，其边界「contain 断链 +
+     无法回链文档」导致背景滑动间歇冻结、须等手势超时重启。
+     抽屉本就是「非模态」浮层，溢出滚动直接落到文档正是半遮盖浏览的设计意图；
+     故断点内归零为 auto（桌面左栏走 wheel、维持 contain 防链到页面，互不影响）。 */
+  .xhs-sidenav,
+  .xhs-sidenav .toc-frame-scroll {
+    overscroll-behavior: auto;
   }
 }
 
@@ -906,9 +945,21 @@ li.xhs-breadcrumb-section + li.xhs-breadcrumb-current span {
   box-shadow: var(--shadow-md);
 }
 /* 移动端溢出收敛：把布局宽度钉回视口，杜绝文档宽>视口时浏览器自动缩放
-   （自动缩放会将整页压向左侧，右侧露出空白、上滑提示随之视觉偏左） */
-@media (max-width: 768px) {
-  html, body {
-    overflow-x: hidden;
+   （自动缩放会将整页压向左侧，右侧露出空白、上滑提示随之视觉偏左）。
+   优先 overflow:clip（iOS 16+）：与 hidden 同为纯裁剪，但不会把 html 提升为
+   scroll container（hidden 在规范逻辑上令 html 的 computed overflow-y 变 auto），
+   窄屏根滚动器保持纯净的文档滚动物理，固定层降级重绘时不诱发滚动链重定位 */
+@supports (overflow-x: clip) {
+  @media (max-width: 768px) {
+    html, body {
+      overflow-x: clip;
+    }
+  }
+}
+@supports not (overflow-x: clip) {
+  @media (max-width: 768px) {
+    html, body {
+      overflow-x: hidden;
+    }
   }
 }

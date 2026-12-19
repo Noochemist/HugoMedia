@@ -1,11 +1,17 @@
-/* Phase 3 · features/print.css — 打印友好
-   打印时隐藏导航/侧栏/评论区，展开全部内容，简化颜色。 */
+/* Phase 3 · features/print.css — 打印友好（对应分享卡片“下载 PDF”入口）
+   打印时隐藏导航/侧栏/评论区/分享组件，展开全部内容，简化颜色。
+   必要性：下载按钮调用 window.print() 后，用户在打印对话框选「另存为 PDF」，
+   此样式保证产出为干净的文章正文版式。 */
 @media print {
+  @page {
+    margin: 20mm 16mm;
+  }
   body {
     background: #fff !important;
     color: #000 !important;
   }
   nav,
+  .skip-link,
   [class*='topbar'],
   [class*='sidebar'],
   [class*='comments'],
@@ -14,24 +20,39 @@
   .code-copy,
   .codeblock-head,
   [data-floating-nav],
-  [data-theme-toggle] {
+  [data-theme-toggle],
+  .share-wrap,
+  [data-share] {
     display: none !important;
   }
   main {
     max-width: 100% !important;
     padding: 0 !important;
   }
+  /* 收敛链接样式：正文内链接可选中但保持简洁，不展开完整 URL */
   a {
     color: #000 !important;
+    text-decoration: underline;
   }
-  a[href^='http']::after {
-    content: ' (' attr(href) ')';
-    font-size: 0.8em;
-    color: #555;
-  }
+  /* 跨页保护：代码块/引用块/图片/表格整体移至下一页，不被分页符切断；
+     标题不与后续正文分离（避免标题孤悬页尾） */
   .highlight,
   pre,
-  blockquote {
+  blockquote,
+  img,
+  figure,
+  table,
+  tr {
     break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    break-after: avoid;
+    page-break-after: avoid;
   }
 }

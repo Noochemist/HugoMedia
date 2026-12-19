@@ -12,7 +12,7 @@
     <button type="button" class="share-toggle" data-share-toggle aria-haspopup="true" aria-expanded="false" aria-label="{{ i18n "share" | default "分享" }}">
       {{- with resources.Get "icons/features/share.svg" }}<span class="share-toggle__ico" aria-hidden="true">{{ .Content | safeHTML }}</span>{{ end }}
     </button>
-    {{- /* 分享卡片：title + 平台网格 + “更多”（系统分享） */}}
+    {{- /* 分享卡片：title + 平台网格 + “下载 PDF”——下载按钮唤起浏览器原生打印，用户在打印对话框选择“另存为 PDF” */}}
     <div class="share-card" data-share-card role="dialog" aria-label="{{ i18n "share" | default "分享" }}">
       <p class="share-card__title">{{ i18n "shareTo" | default "分享到" }}</p>
       <ul class="share-card__list">
@@ -26,12 +26,11 @@
           </li>
         {{- end }}
       </ul>
-      <button type="button" class="share-card__more" data-share-native hidden>
-        {{- with resources.Get "icons/features/more.svg" }}<span class="share-card__more-ico" aria-hidden="true">{{ .Content | safeHTML }}</span>{{ end }}
-        <span>{{ i18n "shareNative" | default "更多" }}</span>
+      <button type="button" class="share-card__download" data-share-download aria-label="{{ i18n "shareDownload" | default "下载 PDF" }}" title="{{ i18n "shareDownload" | default "下载 PDF" }}">
+        {{- with resources.Get "icons/features/download.svg" }}<span class="share-card__download-ico" aria-hidden="true">{{ .Content | safeHTML }}</span>{{ end }}
+        <span>{{ i18n "shareDownload" | default "下载 PDF" }}</span>
       </button>
       <span class="share-card__copy-tip" data-share-copy-label hidden>{{ i18n "shareCopied" | default "Link copied" }}</span>
-      <span class="share-card__native-tip" data-share-native-label hidden>{{ i18n "shareNativeUnsupported" | default "System share unavailable — link copied" }}</span>
     </div>
   </div>
 {{- end }}

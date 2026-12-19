@@ -58,10 +58,8 @@
   other = "Chia sẻ"
 [shareTo]
   other = "Chia sẻ tới"
-[shareNative]
-  other = "Thêm"
-[shareNativeUnsupported]
-  other = "Không hỗ trợ chia sẻ hệ thống, đã sao chép liên kết"
+[shareDownload]
+  other = "Tải xuống PDF"
 [share_twitter]
   other = "Twitter"
 [share_facebook]
