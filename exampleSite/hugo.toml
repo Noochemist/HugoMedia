@@ -23,8 +23,8 @@ defaultContentLanguage = 'zh-hans'
     email       = "me@example.org"
 
 # 功能开关：仅列出与主题默认不同的值
-[params.features]
-  infiniteScroll = true
+# [params.features]
+#   infiniteScroll = true
 
 [languages]
   [languages.zh-hans]

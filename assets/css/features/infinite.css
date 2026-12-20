@@ -4,109 +4,15 @@
   [data-infinite-pagination] 等 data-* 钩子作用——不写任何风格前缀。
   各风格的具体观感（间距、颜色、hover 态）由 styles/{style}.css 覆盖
   [data-infinite-pagination] 分支自行实现，与 search/css.html 解耦模式一致。
+
+  分页条的基础定位/排版骨架（固定钉底 + 控件横排）已常驻 responsive.css
+  （features.infiniteScroll 关闭时本文件不加载，骨架依旧生效）；
+  本文件仅保留无限滚动交互专属的样式：哨兵锚点、入场动画、状态提示槽、
+  底部上拉空白区。不再在 :root 定义 --infinite-bar-* 默认值（避免晚于
+  风格层加载时覆盖风格层的让位变量），一律在使用处 fallback 兜底。
 */
 
-/* 分页区域：固定钉在视口底部（任何滚动位置都可通过跳转控件输入页码）；
-   总高由 --infinite-bar-h 约束，风格层/内容区以该变量让位。
-   left/right 默认为 0（全宽钉底），风格层可按双栏布局覆写
-   --infinite-bar-left / --infinite-bar-right 实现「只覆盖右侧内容栏」。
-   z-index 低于 header（50），高于页面常规内容。 */
-:root {
-  /* 底部跳转条总高（功能层约定尺寸，风格层可覆盖） */
-  --infinite-bar-h: 3.75rem;
-  /* 固定条左右钉入位置：默认全宽；风格层按布局覆写为右栏边界 */
-  --infinite-bar-left: 0;
-  --infinite-bar-right: 0;
-  /* 固定条底部钉入偏移：默认贴视口底（0）；
-     风格层若存在底部常驻栏（如 fixed 版权页脚），覆写为其高度 → 分页条让位其上。 */
-  --infinite-bar-bot: 0;
-}
-[data-infinite-pagination] {
-  position: fixed;
-  left: var(--infinite-bar-left);
-  right: var(--infinite-bar-right);
-  bottom: var(--infinite-bar-bot);
-  z-index: 40;
-  display: block;
-  margin: 0;
-  padding: var(--space-3, 0.75rem) var(--space-4, 1rem);
-  background: var(--color-canvas, #ffffff);
-  border-top: 1px solid var(--color-line, rgba(0, 0, 0, 0.12));
-  box-shadow: 0 -2px 12px rgb(0 0 0 / 0.06);
-  text-align: center;
-}
-
-/* ── 双向分页控件：上一页 | 页码跳转 | 下一页 ─────────── */
-[data-infinite-pagination] .infinite-pagination__controls {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: var(--space-2, 0.5rem);
-}
-
-/* 通用按钮基础（上一页/下一页/跳转；外观细节由风格层可覆盖） */
-[data-infinite-pagination] .infinite-pagination__btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 2.25rem;
-  padding: 0 var(--space-3, 0.75rem);
-  border: 1px solid var(--color-line, rgba(0, 0, 0, 0.12));
-  border-radius: var(--radius-sm, 6px);
-  background: var(--color-surface, #fff);
-  color: var(--color-fg, inherit);
-  font-size: var(--text-sm, 0.875rem);
-  line-height: 1;
-  text-decoration: none;
-  cursor: pointer;
-  -webkit-appearance: none;
-  appearance: none;
-}
-[data-infinite-pagination] .infinite-pagination__btn:hover:not(.is-muted) {
-  border-color: var(--color-brand, currentColor);
-  color: var(--color-brand, inherit);
-}
-/* 边界态：无上一页/下一页时置灰不可点 */
-[data-infinite-pagination] .infinite-pagination__btn.is-muted {
-  opacity: 0.45;
-  cursor: not-allowed;
-  pointer-events: none;
-}
-
-/* 跳转表单：页码输入 + 总页数 + 跳转按钮 */
-[data-infinite-pagination] .infinite-pagination__jump {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1, 0.25rem);
-}
-[data-infinite-pagination] .infinite-pagination__jump-label {
-  font-size: var(--text-sm, 0.875rem);
-  color: var(--color-muted, rgba(0, 0, 0, 0.45));
-}
-[data-infinite-pagination] .infinite-pagination__jump-input {
-  width: 3.5rem;
-  min-height: 2.25rem;
-  padding: 0 var(--space-1, 0.25rem);
-  border: 1px solid var(--color-line, rgba(0, 0, 0, 0.12));
-  border-radius: var(--radius-sm, 6px);
-  background: var(--color-surface, #fff);
-  color: var(--color-fg, inherit);
-  font-size: var(--text-sm, 0.875rem);
-  text-align: center;
-  -webkit-appearance: none;
-  appearance: none;
-}
-[data-infinite-pagination] .infinite-pagination__jump-input:focus-visible {
-  outline: 2px solid var(--color-brand, currentColor);
-  outline-offset: 1px;
-}
-[data-infinite-pagination] .infinite-pagination__jump-total {
-  font-size: var(--text-sm, 0.875rem);
-  color: var(--color-muted, rgba(0, 0, 0, 0.45));
-  white-space: nowrap;
-}
-
+/* 哨兵（服务端渲染）：分页条底部占位锚点，IntersectionObserver 定位用 */
 [data-infinite-pagination] [data-infinite-sentinel] {
   display: block;
   height: 1px;

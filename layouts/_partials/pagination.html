@@ -23,7 +23,7 @@
      tabindex="-1">
   <div class="infinite-pagination__controls">
     {{- with $p.Prev }}
-      <a class="infinite-pagination__btn" href="{{ .URL }}" data-infinite-prev rel="prev">‹ 上一页</a>
+      <a class="infinite-pagination__btn" href="{{ .URL }}" data-infinite-prev data-no-swup rel="prev">‹ 上一页</a>
     {{- else }}
       <span class="infinite-pagination__btn is-muted" data-infinite-prev aria-disabled="true">‹ 上一页</span>
     {{- end }}
@@ -38,7 +38,7 @@
     </form>
 
     {{- with $p.Next }}
-      <a class="infinite-pagination__btn" href="{{ .URL }}" data-infinite-next rel="next">下一页 ›</a>
+      <a class="infinite-pagination__btn" href="{{ .URL }}" data-infinite-next data-no-swup rel="next">下一页 ›</a>
     {{- else }}
       <span class="infinite-pagination__btn is-muted" data-infinite-next aria-disabled="true">下一页 ›</span>
     {{- end }}

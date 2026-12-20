@@ -24,6 +24,8 @@ async function loadModule(name) {
       return import('./comments.js');
     case 'infinitescroll':
       return import('./infinite.js');
+    case 'paginationjump':
+      return import('./pagination-jump.js');
     case 'topbar':
       return import('./topbar.js');
     case 'prevnext':
@@ -108,6 +110,14 @@ async function initOnce() {
   if (topbar) {
     topbar.init();
     window.__HUGO_THEME__.topbar = topbar;
+  }
+  // 分页跳转兜底：渐进增强，常驻挂载。infiniteScroll=false 时接管跳转表单
+  // （infinite.js 不加载、否则表单原生提交原地刷新）；true 时被 infinite.js
+  // 的 bindJump 标记跳过，仅做双处理防护。
+  const paginationJump = await loadModule('paginationjump');
+  if (paginationJump) {
+    paginationJump.init();
+    window.__HUGO_THEME__.paginationJump = paginationJump;
   }
 }
 

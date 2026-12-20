@@ -16,8 +16,11 @@
   {{- end }}
 {{- end }}
 
-{{- /* 2) SPA 层（swup）：仅在 features.spa 开启时打包 */}}
-{{- if site.Params.features.spa | default true }}
+{{- /* 2) SPA 层（swup）：仅在 features.spa 开启时打包。
+  注意：不能用 `site.Params.features.spa | default true` —— Hugo 的 default
+  会把布尔 false 视为「空值」替换成 true，导致 spa=false 永远关不掉。
+  改用 `ne ... false`：显式 false 关闭，省略/未配置则按主题默认开启。 */}}
+{{- if ne site.Params.features.spa false }}
   {{- with resources.Get "js/spa/swup-loader.js" }}
     {{- with . | js.Build $jsOpts }}
       {{- if hugo.IsDevelopment }}

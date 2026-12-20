@@ -30,8 +30,9 @@ const PULL_SETTLE_GAIN = 0.35; // 每上滑像素的回落时长增益(ms)：回
 const PULL_SETTLE_MAX = 420;   // 回落时长上限(ms)：避免高空白区落下过慢拖沓
 const PULL_TEXT_NEXT = '↑↑(•̀ᴗ•́)و 上滑看更多';
 const PULL_TEXT_END = '(￣▽￣)~* 到底啦，我是有底线的';
-const DIRECTION_LOCK_MS = 600; // 方向互斥冷窗(ms)：确认加载下一页后的短暂窗口内忽略一切上一页请求
+const DIRECTION_LOCK_MS = 600; // 方向互斥冷窗(ms)：确认加载任一方后的短暂窗口内忽略该方向一切触发
 const PREV_GESTURE_COOLDOWN = 300; // 下拉手势防抖(ms)：同一轮下拉的连续事件只生效一次
+const JUMP_PENDING_RETRY_MS = 1200; // 跳转防重锁复位(ms)：跳转导航启动后短暂窗口内忽略重复提交
 const WHEEL_STEP_MAX = 150;   // px：单次滚轮的位移记入上限，仅防极快惯性加速瞬间拉满弹跳
 const WHEEL_TAIL_MS = 400;    // ms：空白区归零后的「惯性尾段」窗口（触控板 momentum 残存期）
 const WHEEL_TAIL_GAIN = 0.5;  // 尾段窗口内正向滚轮的计入权重：触控板惯性长尾打折，防贴尾冲顶误触发
@@ -46,7 +47,14 @@ const state = {
   prevFinished: false,   // 已加载到列表开头
   prevArmed: false,      // 顶部触发臂：哨兵离开触发区间后重新上膛，防止追加载连发
   nextCommittedAt: 0,    // 最近一次确认加载下一页的时间戳（方向互斥基准）
+  prevCommittedAt: 0,    // 最近一次确认加载上一页的时间戳（与下一页对称：加载上一页
+                         // 完成后的滚动补偿滚动会经顶部触发区，需同样开互斥冷窗防连退多页）
   prevRequestedAt: 0,    // 最近一次显式下拉触发上一页的时间戳（手势防抖）
+  pageInputDirty: false, // 页码输入框脏态：用户正在编辑期间，异步状态同步不得覆盖其值
+  jumpPending: false,    // 跳转防重守卫：一次跳转在途时忽略重复提交
+  stackedPages: new Set(), // 已就地叠加载的页码集合（页面非修改性；跳转原位不含）
+  pageStarts: new Map(),   // 已叠加载各页码「首张卡片」的文档坐标（绝对 scrollY），
+                           // 供上一页/下一页按钮导航定位到目标页内容起始处
   topObserver: null,     // 顶部观察器
   pullEl: null,          // 底部上拉空白区（JS 动态注入文档流末尾，高度随手势变化）
   pullInner: null,       // 空白区内提示文字容器
@@ -175,17 +183,28 @@ function syncAfterLoad(response, { side = 'prev' } = {}) {
   refreshControls();
 }
 
-/** 刷新控件：页码输入框、上一页/下一页的 href 与禁用态。 */
+/** 刷新控件：页码输入框、上一页/下一页的 href 与禁用态。
+    上一页/下一页按钮按「当前页码 ±1」语义解析目标 URL（非滚动手势的远端
+    指针 data-prev-url/data-next-url）：目标存在即可点——已叠加载则点击仅
+    平移页码、未加载则就地拉取相邻档，保证数字始终按一递增递减、绝不跨档。
+    页码输入框：用户正在编辑（脏态）或聚焦中时不覆盖其值。 */
 function refreshControls() {
   const p = state.pagination;
   if (!p) return;
 
   const current = Number(p.getAttribute('data-current-page')) || 1;
-  const input = p.querySelector('[data-infinite-page-input]');
-  if (input && document.activeElement !== input) input.value = String(current);
+  const total = Number(p.getAttribute('data-total-pages')) || 1;
+  const urls = (p.getAttribute('data-page-urls') || '').trim().split(/\s+/);
 
-  applyLinkState(p.querySelector('[data-infinite-prev]'), p.getAttribute('data-prev-url'));
-  applyLinkState(p.querySelector('[data-infinite-next]'), p.getAttribute('data-next-url'));
+  const input = p.querySelector('[data-infinite-page-input]');
+  if (input && !state.pageInputDirty && document.activeElement !== input) {
+    input.value = String(current);
+  }
+
+  const prevUrl = current > 1 ? urls[current - 2] || null : null;
+  const nextUrl = current < total ? urls[current] || null : null;
+  applyLinkState(p.querySelector('[data-infinite-prev]'), prevUrl);
+  applyLinkState(p.querySelector('[data-infinite-next]'), nextUrl);
 
   syncUrlFromCurrent();
 }
@@ -481,8 +500,8 @@ function checkScroll() {
   if (!isLive()) return;
   if (window.scrollY <= TOP_TRIGGER_ZONE) {
     if (!state.loading && state.prevArmed && !state.prevFinished) {
-      // 方向互斥：刚确认加载下一页后的冷窗内，不因回滚到顶瞬间误触发上一页
-      if (performance.now() - state.nextCommittedAt < DIRECTION_LOCK_MS) return;
+      // 方向互斥：刚确认加载上一页/下一页后的冷窗内，不因回滚到顶瞬间误触发上一页
+      if (directionLocked('prev')) return;
       state.prevArmed = false;
       loadPrev();
     }
@@ -491,17 +510,26 @@ function checkScroll() {
   }
 }
 
+/** 方向互斥冷窗：确认加载指定方向后的短暂窗口内，忽略该方向的一切触发
+    （自动触发/显式手势/按钮点按）。
+    上一页与下一页对称：加载上一页完成后的滚动补偿滚动同样会流经顶部触发区，
+    若无上一页自身的冷窗基准，会紧随下一次滚动滚回顶部时「自动连退」多页。 */
+function directionLocked(dir) {
+  const base = dir === 'prev' ? state.prevCommittedAt : state.nextCommittedAt;
+  return performance.now() - base < DIRECTION_LOCK_MS;
+}
+
 /** 显式「下拉回上一页」请求：位于顶部触发区且下拉方向明确时触发。
     不依赖 prevArmed（显式手势即意图，覆盖跳转分页后列表过短、
     滚动事件/哨兵 IO 均无法武装的短页与欠一档页），但受三重守卫：
     - loading/prevFinished：与自动触发共享并发锁；
-    - 方向互斥冷窗：确认加载下一页后的短暂窗口内忽略上一页请求，
-      杜绝「上滑加载下一页」期间连带触发上一页；
+    - 方向互斥冷窗：确认加载下一页（或上一页）后的短暂窗口内忽略上一页请求，
+      杜绝「上滑加载下一页」期间连带触发上一页、以及加载完成后连退多页；
     - 手势防抖：同一轮下拉的连续事件只生效一次。 */
 function requestPrev() {
   if (!isLive()) return;
   if (state.loading || state.prevFinished) return;
-  if (performance.now() - state.nextCommittedAt < DIRECTION_LOCK_MS) return;
+  if (directionLocked('prev')) return;
   if (performance.now() - state.prevRequestedAt < PREV_GESTURE_COOLDOWN) return;
   state.prevRequestedAt = performance.now();
   state.prevArmed = false;
@@ -510,8 +538,11 @@ function requestPrev() {
 
 let scrollListener = null; // 当前顶部滚动兜底监听（destroy 时移除）
 
-/** 加载下一页并追加到网格末尾。 */
-async function loadNext() {
+/** 加载下一页并追加到网格末尾。
+    viaButton=true（上一页/下一页按钮触发）：不保持原阅读位置，
+    加载后直接定位到新页「首张卡片」顶部，符合「换页看内容」的按钮语义；
+    手势触发（默认）则不干预视口——上滑加载时用户本就在列表尾部。 */
+async function loadNext({ viaButton = false } = {}) {
   if (state.loading || state.nextFinished) return;
   if (!isLive()) return;
   const p = state.pagination;
@@ -529,15 +560,33 @@ async function loadNext() {
     const response = await fetchPage(url);
     // 异步返回后上下文必须仍在（防 fetch 在途时 SPA 换页，拼进已离树容器）
     if (!isLive()) return;
+    // 捕获追加片段的首张卡片引用：appendPage 会将其移入文档，引用仍有效，
+    // 供下方以「文档绝对坐标」记录新页码起点
+    const firstCard = response.grid && response.grid.children[0];
     if (!appendPage(response.grid)) {
       state.nextFinished = true;
       setStatus('end');
       return;
     }
+    // 记录已叠加载的页码：按钮点击目标页码已落本地时仅平移页码、不再重复拉取
+    const loadedPage =
+      Number(response.pagination?.getAttribute('data-current-page')) || 0;
+    if (loadedPage) {
+      state.stackedPages.add(loadedPage);
+      // 记录目标页「首张卡片」的文档绝对坐标（追加在末端，不动既往元素的坐标）
+      if (firstCard && firstCard.isConnected) {
+        state.pageStarts.set(
+          loadedPage,
+          firstCard.getBoundingClientRect().top + window.scrollY
+        );
+      }
+    }
     syncAfterLoad(response, { side: 'next' });
     state.nextFinished =
       !(response.pagination && response.pagination.hasAttribute('data-next-url'));
     setStatus(state.nextFinished ? 'end' : 'idle');
+    // 按钮触发：定位到新页内容起始处
+    if (viaButton && loadedPage) scrollToPageStart(loadedPage);
   } catch (_e) {
     setStatus('error');
   } finally {
@@ -552,8 +601,11 @@ async function loadNext() {
   }
 }
 
-/** 加载上一页并插入到列表顶端，同步补偿滚动偏移以保持阅读位置。 */
-async function loadPrev() {
+/** 加载上一页并插入到列表顶端。
+    viaButton=true（上一页/下一页按钮触发）：跳过锚点补偿，定位到新页
+    「首张卡片」顶部，符合「换页看内容」的按钮语义；
+    手势触发（默认）：保持锚点视口位置，阅读位置不跳变。 */
+async function loadPrev({ viaButton = false } = {}) {
   if (state.loading || state.prevFinished) return;
   if (!isLive()) return;
   const p = state.pagination;
@@ -567,23 +619,56 @@ async function loadPrev() {
   const anchor = state.sentinelTop && state.sentinelTop.nextElementSibling;
   const anchorTop = anchor ? anchor.getBoundingClientRect().top : null;
 
+  // 方向互斥基准（与下一页对称）：加载上一页完成后的滚动补偿滚动会流经
+  // 顶部触发区，该冷窗负责吸收，避免返回顶部时自动连退多页
+  state.prevCommittedAt = performance.now();
+  // 解除顶部触发臂：本轮加载既已明确推进上一页，加载期间/完成后的滚动补偿
+  // 不得再自动触发（按钮触发的加载在顶部时尤甚），待用户离开顶部才会重新上膛
+  state.prevArmed = false;
   state.loading = true;
   setStatus('loading');
   try {
     const response = await fetchPage(url);
     // 异步返回后上下文必须仍在（防 fetch 在途时 SPA 换页，插入已离树容器）
     if (!isLive()) return;
+    // 前插前文档高度基线：用于把既往页码起点坐标整体下移「新增高度」
+    const beforeScrollHeight = document.documentElement.scrollHeight;
     if (!prependPage(response.grid)) {
       state.prevFinished = true;
       setStatus('idle');
       return;
     }
+    // 记录已叠加载的页码：按钮点击目标页码已落本地时仅平移页码、不再重复拉取
+    const loadedPage =
+      Number(response.pagination?.getAttribute('data-current-page')) || 0;
+    if (loadedPage) {
+      state.stackedPages.add(loadedPage);
+      // 新页首卡 = 顶部哨兵之后（前插后哨兵仍位于已加载列表最顶端）
+      const firstCard = state.sentinelTop?.nextElementSibling;
+      if (firstCard) {
+        state.pageStarts.set(
+          loadedPage,
+          firstCard.getBoundingClientRect().top + window.scrollY
+        );
+      }
+      // 前插使文档变高，既往已记录页码的起点坐标整体下移「新增高度」，
+      // 否则旧条目失效、按钮导航会落到新页起点上方偏早的位置
+      const added = document.documentElement.scrollHeight - beforeScrollHeight;
+      if (added > 0) {
+        for (const [page, start] of state.pageStarts) {
+          if (page !== loadedPage) state.pageStarts.set(page, start + added);
+        }
+      }
+    }
     syncAfterLoad(response);
     state.prevFinished =
       !(response.pagination && response.pagination.hasAttribute('data-prev-url'));
 
-    // 滚动补偿：让「追加前的首张卡片」保持原视口位置，避免整页跳动
-    if (anchor && anchor.isConnected && anchorTop != null) {
+    if (viaButton && loadedPage) {
+      // 按钮触发：定位到新页内容起始处（不做锚点补偿）
+      scrollToPageStart(loadedPage);
+    } else if (anchor && anchor.isConnected && anchorTop != null) {
+      // 手势触发：滚动补偿，让「追加前的首张卡片」保持原视口位置，避免整页跳动
       const top = anchor.getBoundingClientRect().top;
       const dy = top - anchorTop;
       if (Math.abs(dy) > 1) window.scrollBy({ top: dy, behavior: 'auto' });
@@ -619,9 +704,10 @@ function maybeAutoPrev() {
   const r = s.getBoundingClientRect();
   if (r.top > TOP_TRIGGER_ZONE) return;
   if (r.bottom < 0) return;
-  // 方向互斥：下一页加载完成的收尾瞬间，哨兵仍可能在顶部触发区内，
-  // 必须忽略该窗口内的上一页请求，防止「上滑加载下一页」连带加载上一页
-  if (performance.now() - state.nextCommittedAt < DIRECTION_LOCK_MS) return;
+  // 方向互斥：任一方加载完成的收尾瞬间，哨兵仍可能在顶部触发区内，
+  // 必须忽略该窗口内的上一页请求，防止「上滑加载下一页」连带加载上一页，
+  // 也防止上一页加载后滚动补偿流经顶部触发区导致连退多页
+  if (directionLocked('prev')) return;
   state.prevArmed = false;
   loadPrev();
 }
@@ -634,8 +720,8 @@ function handleTop(entries) {
       (entry) => entry.isIntersecting && entry.boundingClientRect.top < TOP_TRIGGER_ZONE
     );
     if (inZone && !state.loading && state.prevArmed) {
-      // 方向互斥：紧跟下一页加载之后哨兵复位的瞬间不连带触发上一页
-      if (performance.now() - state.nextCommittedAt < DIRECTION_LOCK_MS) return;
+      // 方向互斥：紧跟任一方加载之后哨兵复位的瞬间不连带触发上一页
+      if (directionLocked('prev')) return;
       state.prevArmed = false;
       loadPrev();
     }
@@ -652,10 +738,13 @@ function bindJump() {
   if (!form || !input) return;
 
   const go = () => {
+    if (state.jumpPending) return; // 防重守卫：一次跳转在途时忽略重复提交
     const total = Number(p.getAttribute('data-total-pages')) || 1;
     const current = Number(p.getAttribute('data-current-page')) || 1;
     const target =
       Math.min(Math.max(1, Math.round(Number(input.value) || current)), total);
+    // 无论是否真正跳转，提交即视为用户编辑结束，恢复输入框同步
+    state.pageInputDirty = false;
     input.value = String(target);
     if (target === current) return;
 
@@ -663,42 +752,108 @@ function bindJump() {
     const url = urls[target - 1];
     if (!url) return;
 
-    // 派发一次真实点击：swup 以 SPA 接管同源 <a>（非 SPA 环境同样可导航）
+    // 派发一次真实点击：swup 以 SPA 接管同源 <a>（非 SPA 环境同样可导航）。
+    // 跳转是「换页」语义（重置浏览栈），走整页导航而非就地叠加载。
+    state.jumpPending = true;
     const a = document.createElement('a');
     a.href = url;
     document.body.appendChild(a);
     a.click();
     a.remove();
+    // 兜底复位：SPA 首次导航前若被各类守卫提前拦截（理论上跳转应直接离站），
+    // 短暂窗口后解开放重锁，避免跳转按钮被永久锁死。
+    window.setTimeout(() => {
+      state.jumpPending = false;
+    }, JUMP_PENDING_RETRY_MS);
   };
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
     go();
   });
+  // 接管标记：常驻的通用跳转兜底模块（pagination-jump.js）据此跳过本表单，
+  // 避免无限滚动路径上出现「就地平移 + 整页导航」双处理
+  form.dataset.jumpHandled = 'infinite';
+  // 编辑脏态：用户正在输入期间，任一异步加载完成的控件刷新都不得覆盖
+  // 输入框的值（否则跳转按钮读到的一直是被回写的当前页，表现为「点了没反应」）。
+  // 失焦/提交即视为编辑结束，脏态清除后控件恢复正常同步。
+  input.addEventListener('input', () => {
+    state.pageInputDirty = true;
+  });
+  input.addEventListener('blur', () => {
+    state.pageInputDirty = false;
+  });
   input.addEventListener('focus', () => input.select());
 }
 
-/** 上一页/下一页按钮：JS 环境下改为「就地加载」，保持浏览连续。 */
+/** 上一页/下一页：数字意义上的「当前页码 ±1」就地导航。
+    - 目标页已叠加载在 DOM（stackedPages）：仅平移当前页码并同步控件，
+      内容无需重复拉取，杜绝调用已叠加载页后又触发滚动追加载的乱序；
+    - 目标页未加载：就地拉取相邻档（远端指针始终指向未加载的相邻页），
+      加载完成后当前页码恰好 ±1；
+    - 无相邻档（首/末页）：按钮此时已被置灰（pointer-events:none），不进入此处。 */
+function stepAdjacent(dir) {
+  if (!isLive() || state.loading) return;
+  const p = state.pagination;
+  const current = Number(p.getAttribute('data-current-page')) || 1;
+  const target = dir === 'next' ? current + 1 : current - 1;
+  if (target < 1) return;
+
+  if (state.stackedPages.has(target)) {
+    shiftCurrent(target);
+    return;
+  }
+  const url =
+    dir === 'next' ? p.getAttribute('data-next-url') : p.getAttribute('data-prev-url');
+  if (!url) return;
+  if (dir === 'next') loadNext({ viaButton: true });
+  else loadPrev({ viaButton: true });
+}
+
+/** 把视口滚动到「目标页首张卡片」的文档坐标。
+    已叠加载页沿用记录坐标（pageStarts）；按钮语义是「换页看内容」，
+    不做锚点补偿，直接滑到目标页内容起始处。 */
+function scrollToPageStart(page) {
+  const top = state.pageStarts.get(Number(page));
+  if (top == null) return;
+  window.scrollTo({ top, behavior: 'smooth' });
+}
+
+/** 平移当前页码（目标内容已叠加载，仅需更新分页控件展示与 URL）。 */
+function shiftCurrent(target) {
+  const p = state.pagination;
+  if (!p || !p.isConnected) return;
+  p.setAttribute('data-current-page', String(target));
+  refreshControls();
+  // 按钮位移：页码与 URL 已平移，补定位到目标页内容起始处。否则 URL 变化了
+  // 视口却没动（上一页/下一页「点了没反应」）。
+  // 顶部队列重新上膛：按钮定位会滑向页面起点（可能落入顶部触发区），
+  // 落地瞬间若上一页仍在上膛则自动追加载前页，须等用户滑离顶部后重新武装
+  state.prevArmed = false;
+  scrollToPageStart(target);
+}
+
+/** 上一页/下一页按钮：JS 环境下改为「就地加载」（内容已叠加载时仅平移页码）。
+    与 swup 竞争处理：swup v4 全局点击委托在冒泡阶段监听 document 且不检查
+    event.defaultPrevented，若仅 preventDefault，同一次点击会「就地加载 + 整页
+    SPA 导航」双触发导致页码乱跳。因此在按钮处 stopPropagation 终结冒泡，
+    使其触碰不到 swup 委托；模板侧 data-no-swup 再兜底一层静默忽略。 */
 function bindButtons() {
   const p = state.pagination;
   const prevEl = p.querySelector('[data-infinite-prev]');
   const nextEl = p.querySelector('[data-infinite-next]');
-  if (prevEl) {
-    prevEl.addEventListener('click', (event) => {
-      if (p.hasAttribute('data-prev-url')) {
-        event.preventDefault();
-        loadPrev();
-      }
+
+  const bindOne = (el, dir) => {
+    if (!el) return;
+    el.addEventListener('click', (event) => {
+      event.preventDefault();
+      // swup 竞争双保险：就地点击不再冒泡到 swup 的全局委托
+      event.stopPropagation();
+      stepAdjacent(dir);
     });
-  }
-  if (nextEl) {
-    nextEl.addEventListener('click', (event) => {
-      if (p.hasAttribute('data-next-url')) {
-        event.preventDefault();
-        loadNext();
-      }
-    });
-  }
+  };
+  bindOne(prevEl, 'prev');
+  bindOne(nextEl, 'next');
 }
 
 /** 绑定当前列表页（SPA 替换后由 rewire 重新调用）。 */
@@ -733,7 +888,24 @@ export const init = () => {
   state.prevArmed = false;
   state.pullCommitted = false;
   state.nextCommittedAt = 0;
+  state.prevCommittedAt = 0;
   state.prevRequestedAt = 0;
+  state.pageInputDirty = false;
+  state.jumpPending = false;
+  // 已叠加载页码集合：初始含当前页；每次就地加载后追加，按钮点击据此判断
+  // 「目标页已落本地 → 仅平移页码」还是「目标页未加载 → 就地拉取相邻档」
+  state.stackedPages = new Set([
+    Number(state.pagination.getAttribute('data-current-page')) || 1,
+  ]);
+  // 页面起点坐标表：初始记录当前页「首张卡片」的文档绝对坐标（哨兵之后 /
+  // 网格首子元素），供上一页/下一页按钮导航时定位到目标页内容起始处。
+  state.pageStarts = new Map();
+  const firstCardEl =
+    state.sentinelTop?.nextElementSibling || state.grid.firstElementChild;
+  state.pageStarts.set(
+    Number(state.pagination.getAttribute('data-current-page')) || 1,
+    firstCardEl ? firstCardEl.getBoundingClientRect().top + window.scrollY : 0
+  );
   overscroll = 0;
 
   // 禁文档末尾浏览器原生 overscroll 橡皮筋回弹（Safari/Chrome 触控板贴底
@@ -805,7 +977,12 @@ export function destroy() {
   state.prevArmed = false;
   state.pullCommitted = false;
   state.nextCommittedAt = 0;
+  state.prevCommittedAt = 0;
   state.prevRequestedAt = 0;
+  state.pageInputDirty = false;
+  state.jumpPending = false;
+  state.stackedPages.clear();
+  state.pageStarts.clear();
   overscroll = 0;
   touchStartY = null;
   wheelTailUntil = 0;
