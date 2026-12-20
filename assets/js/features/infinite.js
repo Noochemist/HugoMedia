@@ -630,9 +630,11 @@ async function loadNext({ viaButton = false } = {}) {
     state.loading = false;
     if (!isLive()) return; // 已换页/已销毁：丢弃本次加载的收尾动作
     state.pullCommitted = false;
-    // 收拢空白区：若回落动画仍在进行（加载较快时常见）就交给它自然走完，
-    // 不让「新增内容就位」瞬间把空白区硬拉回 0 造成跳变；否则直接归零。
-    finishPull({ soft: true });
+    // 收拢空白区：一律硬收拢（不软交回落动画）。回落动画每帧 keepPinned 会把
+    // 视口钉到文档底部；新增内容就位后文档变高，若动画仍继续 keepPinned，会把
+    // 视口钉到「新文档底部」，上滑加载出的新页直接跳到页底（阅读位置错乱）。
+    // 硬收拢取消动画、空白区归零，视口停在新增内容开头，让新页始终从开头出现。
+    finishPull();
     // 兜底：若刚才加载下一页期间用户已回拉到顶，补一次上拉评估。
     maybeAutoPrev();
   }
@@ -915,11 +917,25 @@ function stepAdjacent(dir) {
     重新武装，落地瞬间 checkScroll 误触发一次 loadPrev，导致点一次「上一页」
     连退两页（症状：页码从 4 直接跳到 2）。瞬时跳转只派发一次 scroll，
     且此处先把 prevArmed 置 false，顶部附近落地也不会连带加载上一页。 */
+/** 顶部悬浮导航栏占用的视口高度 + 1rem 阅读间距。
+    定位目标页首卡时，首卡顶部需落在悬浮导航栏下方，否则开头会被顶栏遮挡；
+    间距数值与 typography.css 的 scroll-margin-top 约定保持一致。
+    实测 [data-floating-nav] 当前盒高（悬浮条高度由 --navbar-height 驱动），
+    比解析 CSS 变量更稳（可覆盖风格覆盖变量、rem/px 混合声明等情形）。 */
+function stickyHeaderOffset() {
+  const nav = document.querySelector('[data-floating-nav]');
+  const navH = nav ? nav.getBoundingClientRect().height : 0;
+  const pxPerRem =
+    parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  return navH + pxPerRem;
+}
+
 function scrollToPageStart(page) {
   const top = state.pageStarts.get(Number(page));
   if (top == null) return;
   state.prevArmed = false;
-  window.scrollTo({ top, behavior: 'auto' });
+  // 减去顶栏偏移：让目标页首卡落在悬浮导航栏之下，开头不被遮挡
+  window.scrollTo({ top: Math.max(0, top - stickyHeaderOffset()), behavior: 'auto' });
 }
 
 /** 平移当前页码（目标内容已叠加载，仅需更新分页控件展示与 URL）。 */
