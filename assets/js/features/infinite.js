@@ -52,6 +52,9 @@ const state = {
   prevRequestedAt: 0,    // 最近一次显式下拉触发上一页的时间戳（手势防抖）
   pageInputDirty: false, // 页码输入框脏态：用户正在编辑期间，异步状态同步不得覆盖其值
   jumpPending: false,    // 跳转防重守卫：一次跳转在途时忽略重复提交
+  epoch: 0,              // 实例代次：每次 init()/destroy() 递增。fetch 在途期间
+                         // SPA 换页会重绑 state 引用，旧页在途响应返回后按代次
+                         // 比对即可识别「旧实例残留」，杜绝把旧页数据写进新页
   stackedPages: new Set(), // 已就地叠加载的页码集合（页面非修改性；跳转原位不含）
   pageStarts: new Map(),   // 已叠加载各页码「首张卡片」的文档坐标（绝对 scrollY），
                            // 供上一页/下一页按钮导航定位到目标页内容起始处
@@ -512,10 +515,16 @@ function checkScroll() {
 
 /** 方向互斥冷窗：确认加载指定方向后的短暂窗口内，忽略该方向的一切触发
     （自动触发/显式手势/按钮点按）。
-    上一页与下一页对称：加载上一页完成后的滚动补偿滚动同样会流经顶部触发区，
-    若无上一页自身的冷窗基准，会紧随下一次滚动滚回顶部时「自动连退」多页。 */
+    上一页触发前必须同时避开「上一页冷窗」与「下一页冷窗」两个基准：
+    加载完下一页后的回弹/滚动补偿同样会流经顶部触发区（短页时尤其明显——
+    内容不足一屏多时 keepPinned 的贴底滚动会先越过 260px 再回落，把 prevArmed
+    短暂武装），若只查 prevCommittedAt，会漏掉「刚上滑加载下一页」的窗口，
+    导致紧随其后误触发上一页（症状：上滑刷出 page/4 后地址栏跳回 page/1）。
+    因此 prev 方向取两个基准的较近者，任一方向刚加载完都视为冷窗中。 */
 function directionLocked(dir) {
-  const base = dir === 'prev' ? state.prevCommittedAt : state.nextCommittedAt;
+  const base = dir === 'prev'
+    ? Math.max(state.prevCommittedAt, state.nextCommittedAt)
+    : state.nextCommittedAt;
   return performance.now() - base < DIRECTION_LOCK_MS;
 }
 
@@ -553,13 +562,17 @@ async function loadNext({ viaButton = false } = {}) {
     return;
   }
 
-  state.nextCommittedAt = performance.now(); // 方向互斥基准：未来短暂窗口内忽略上一页触发
+  // 本实例代次快照：fetch 在途期间若发生 SPA 换页（init/destroy 递增 epoch），
+  // 旧页响应用旧代次回来，按代次即可辨认并安全丢弃，避免写入新页控件/网格
+  const epoch = state.epoch;
+  state.nextCommittedAt = performance.now();
   state.loading = true;
   setStatus('loading');
   try {
     const response = await fetchPage(url);
-    // 异步返回后上下文必须仍在（防 fetch 在途时 SPA 换页，拼进已离树容器）
-    if (!isLive()) return;
+    // 异步返回后上下文必须仍在（防 fetch 在途时 SPA 换页：旧实例残留响应
+    // 的代次已与新实例不符，绝不允许拼进新页网格或改写新页分页状态）
+    if (epoch !== state.epoch || !isLive()) return;
     // 捕获追加片段的首张卡片引用：appendPage 会将其移入文档，引用仍有效，
     // 供下方以「文档绝对坐标」记录新页码起点
     const firstCard = response.grid && response.grid.children[0];
@@ -590,6 +603,9 @@ async function loadNext({ viaButton = false } = {}) {
   } catch (_e) {
     setStatus('error');
   } finally {
+    // 旧实例残留响应：连收尾都不得触碰新实例状态（尤其并发锁 loading，
+    // 否则新页自身的加载中状态会被旧页响应错误复位）
+    if (epoch !== state.epoch) return;
     state.loading = false;
     if (!isLive()) return; // 已换页/已销毁：丢弃本次加载的收尾动作
     state.pullCommitted = false;
@@ -622,6 +638,9 @@ async function loadPrev({ viaButton = false } = {}) {
   // 方向互斥基准（与下一页对称）：加载上一页完成后的滚动补偿滚动会流经
   // 顶部触发区，该冷窗负责吸收，避免返回顶部时自动连退多页
   state.prevCommittedAt = performance.now();
+  // 本实例代次快照：fetch 在途期间若发生 SPA 换页（init/destroy 递增 epoch），
+  // 旧页响应用旧代次回来，按代次即可辨认并安全丢弃，避免写入新页控件/网格
+  const epoch = state.epoch;
   // 解除顶部触发臂：本轮加载既已明确推进上一页，加载期间/完成后的滚动补偿
   // 不得再自动触发（按钮触发的加载在顶部时尤甚），待用户离开顶部才会重新上膛
   state.prevArmed = false;
@@ -629,8 +648,9 @@ async function loadPrev({ viaButton = false } = {}) {
   setStatus('loading');
   try {
     const response = await fetchPage(url);
-    // 异步返回后上下文必须仍在（防 fetch 在途时 SPA 换页，插入已离树容器）
-    if (!isLive()) return;
+    // 异步返回后上下文必须仍在（防 fetch 在途时 SPA 换页：旧实例残留响应
+    // 的代次已与新实例不符，绝不允许插进新页网格或改写新页分页状态）
+    if (epoch !== state.epoch || !isLive()) return;
     // 前插前文档高度基线：用于把既往页码起点坐标整体下移「新增高度」
     const beforeScrollHeight = document.documentElement.scrollHeight;
     if (!prependPage(response.grid)) {
@@ -679,6 +699,9 @@ async function loadPrev({ viaButton = false } = {}) {
   } catch (_e) {
     setStatus('error');
   } finally {
+    // 旧实例残留响应：连收尾都不得触碰新实例状态（尤其并发锁 loading，
+    // 否则新页自身的加载中状态会被旧页响应错误复位）
+    if (epoch !== state.epoch) return;
     state.loading = false;
   }
 }
@@ -737,14 +760,34 @@ function bindJump() {
   const input = p.querySelector('[data-infinite-page-input]');
   if (!form || !input) return;
 
+  // 用户输入意图的捕获值：input 事件时记录，跳转提交时优先读取。
+  // 原因：点击「跳转」按钮时先触发 input.blur（dirty=false），之后才是
+  // mouseup→click→submit。若其间有在途加载回包返回，refreshControls 会按当前页
+  // 覆盖输入框的 DOM 值（输入 5 却被 `input.value` 回写为 4），go() 若再
+  // 读 input.value 就拿到被覆盖的页码 → 跳转目标===当前页 → 静默吞掉，
+  // 表现为「输入5点击跳转却没动」。因此以 input 事件捕获的用户输入值为准，
+  // refreshControls 只改 DOM 显示、不影响意图值；提交消费后清空，SPA 换页后
+  // init() 重新 bindJump 时自然重置。
+  let pendingJumpValue = null;
+  // 「即将提交」标记：点击跳转按钮时 pointerdown 恒先于 input.blur 触发
+  // （实测事件序：btn.pointerdown → btn.mousedown → input.blur → mouseup →
+  // click → submit）。据此在 blur 里可靠区分「点跳转按钮（保留输入意图）」与
+  // 「点别处放弃（清除意图）」，不再依赖移动端触摸下为 null 的 relatedTarget。
+  let jumpIntended = false;
+  const jumpBtn =
+    form.querySelector('button[type="submit"]') || form.querySelector('button');
+
   const go = () => {
     if (state.jumpPending) return; // 防重守卫：一次跳转在途时忽略重复提交
     const total = Number(p.getAttribute('data-total-pages')) || 1;
     const current = Number(p.getAttribute('data-current-page')) || 1;
+    const raw = pendingJumpValue !== null ? pendingJumpValue : input.value;
     const target =
-      Math.min(Math.max(1, Math.round(Number(input.value) || current)), total);
+      Math.min(Math.max(1, Math.round(Number(raw) || current)), total);
     // 无论是否真正跳转，提交即视为用户编辑结束，恢复输入框同步
     state.pageInputDirty = false;
+    pendingJumpValue = null;
+    jumpIntended = false;
     input.value = String(target);
     if (target === current) return;
 
@@ -752,9 +795,17 @@ function bindJump() {
     const url = urls[target - 1];
     if (!url) return;
 
-    // 派发一次真实点击：swup 以 SPA 接管同源 <a>（非 SPA 环境同样可导航）。
-    // 跳转是「换页」语义（重置浏览栈），走整页导航而非就地叠加载。
+    // 跳转即离站：立即注销当前实例的在途请求。swup 拦截 <a> 后先 pushState
+    // 更新地址栏、再异步抓取新页 HTML、最后才替换内容触发 init()——在这段
+    // 「已 pushState、内容未替换」的窗口内旧 DOM 仍存活、epoch 尚未递增，
+    // 旧实例在途的回包会照常通过校验并把旧页码写进地址栏（跳 5 变 4 的
+    // 根因窗口）。这里抢先提升代次，使换页前的一切在途回包返回即被丢弃。
     state.jumpPending = true;
+    state.epoch += 1;
+    // 并发锁同步清零：被注销的在途请求的 finally 会按代次比对提前返回、
+    // 不再复位 loading。此处主动复位，避免「跳转被守卫拦截未离站」时
+    // 实例永远锁死在 loading 态。
+    state.loading = false;
     const a = document.createElement('a');
     a.href = url;
     document.body.appendChild(a);
@@ -777,11 +828,30 @@ function bindJump() {
   // 编辑脏态：用户正在输入期间，任一异步加载完成的控件刷新都不得覆盖
   // 输入框的值（否则跳转按钮读到的一直是被回写的当前页，表现为「点了没反应」）。
   // 失焦/提交即视为编辑结束，脏态清除后控件恢复正常同步。
+  // 跳转按钮按下即标记意图：pointerdown 恒先于 input.blur 触发（实测事件序
+  // btn.pointerdown → btn.mousedown → input.blur），比移动端触摸下常为 null 的
+  // blur.relatedTarget 可靠得多。mousedown/touchstart 兜底兼容旧环境。
+  if (jumpBtn) {
+    jumpBtn.addEventListener('pointerdown', () => { jumpIntended = true; });
+    jumpBtn.addEventListener('mousedown', () => { jumpIntended = true; });
+    jumpBtn.addEventListener('touchstart', () => { jumpIntended = true; }, { passive: true });
+  }
   input.addEventListener('input', () => {
     state.pageInputDirty = true;
+    pendingJumpValue = input.value;
   });
   input.addEventListener('blur', () => {
+    // 失焦即同步结束编辑（不再用 setTimeout 延迟复位）。实测桌面 Chrome 里
+    // mousedown(触发 blur) 与 click/submit 之间存在任务边界，setTimeout(0) 会
+    // 抢先于 submit 执行，把 pendingJumpValue 清空并 refreshControls 回写当前页，
+    // 导致 go() 读到被回写的页码 → 目标===当前页 → 静默吞掉（「输入5却回到2」）。
+    // 这里改为同步判断：若 pointerdown 已标记「即将提交」，保留 pendingJumpValue
+    // 供 go() 消费（即使 blur→submit 之间 refreshControls 回写 input.value 也不
+    // 影响，go() 优先读意图值）；否则是点别处放弃编辑，清空意图并刷新控件。
     state.pageInputDirty = false;
+    if (!jumpIntended) pendingJumpValue = null;
+    jumpIntended = false;
+    refreshControls();
   });
   input.addEventListener('focus', () => input.select());
 }
@@ -812,11 +882,17 @@ function stepAdjacent(dir) {
 
 /** 把视口滚动到「目标页首张卡片」的文档坐标。
     已叠加载页沿用记录坐标（pageStarts）；按钮语义是「换页看内容」，
-    不做锚点补偿，直接滑到目标页内容起始处。 */
+    不做锚点补偿，直接滑到目标页内容起始处。
+    必须瞬时跳转（behavior:'auto'）：若用平滑滚动，定位到首页/顶部附近页面时
+    视口会流经顶部触发区（scrollY 回落穿过 260px），scroll 事件把 prevArmed
+    重新武装，落地瞬间 checkScroll 误触发一次 loadPrev，导致点一次「上一页」
+    连退两页（症状：页码从 4 直接跳到 2）。瞬时跳转只派发一次 scroll，
+    且此处先把 prevArmed 置 false，顶部附近落地也不会连带加载上一页。 */
 function scrollToPageStart(page) {
   const top = state.pageStarts.get(Number(page));
   if (top == null) return;
-  window.scrollTo({ top, behavior: 'smooth' });
+  state.prevArmed = false;
+  window.scrollTo({ top, behavior: 'auto' });
 }
 
 /** 平移当前页码（目标内容已叠加载，仅需更新分页控件展示与 URL）。 */
@@ -860,6 +936,9 @@ function bindButtons() {
 export const init = () => {
   if (state.topObserver) destroy();
 
+  // 实例代次递增：任何一次重建（含 SPA 换页后的重挂）都生成新代次，
+  // 使换页前在途的旧请求响应按代次比对即被识别为残留并丢弃
+  state.epoch += 1;
   state.pagination = document.querySelector(PAGINATION_SEL);
   state.grid = document.querySelector(GRID_SEL);
 
@@ -949,6 +1028,9 @@ export const init = () => {
 
 /** 清理：断开观察、移除监听、复位状态。供 SPA 重建前调用或模块重挂时使用。 */
 export function destroy() {
+  // 实例代次递增：销毁即中断旧实例，换页前在途的旧请求响应
+  // 返回时按代次比对即被识别为残留并丢弃
+  state.epoch += 1;
   if (scrollListener) {
     window.removeEventListener('scroll', scrollListener);
     scrollListener = null;
