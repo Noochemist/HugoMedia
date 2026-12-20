@@ -864,15 +864,19 @@ function bindJump() {
     pendingJumpValue = input.value;
   });
   input.addEventListener('blur', () => {
-    // 失焦即同步结束编辑（不再用 setTimeout 延迟复位）。实测桌面 Chrome 里
-    // mousedown(触发 blur) 与 click/submit 之间存在任务边界，setTimeout(0) 会
-    // 抢先于 submit 执行，把 pendingJumpValue 清空并 refreshControls 回写当前页，
-    // 导致 go() 读到被回写的页码 → 目标===当前页 → 静默吞掉（「输入5却回到2」）。
-    // 这里改为同步判断：若 pointerdown 已标记「即将提交」，保留 pendingJumpValue
-    // 供 go() 消费（即使 blur→submit 之间 refreshControls 回写 input.value 也不
-    // 影响，go() 优先读意图值）；否则是点别处放弃编辑，清空意图并刷新控件。
+    // 失焦即同步结束编辑（不用 setTimeout 延迟复位）。两条分支：
+    //  1) 点的是跳转按钮（pointerdown 已置 jumpIntended）：submit 即将触发 go()，
+    //     go() 会消费 pendingJumpValue 并把输入框值一次性落定为目标页。若此处调用
+    //     refreshControls，因 blur 后 activeElement 已不在输入框，会把 input.value
+    //     回写为当前页，产生「输入5 → 先显2 → 再显5」的视觉瑕疵。故跳转意图下
+    //     跳过控件刷新，交由 go() 落定，输入框不再中途蹦回当前页。
+    //  2) 点别处放弃编辑：清空意图并刷新控件，把输入框恢复显示为当前页。
     state.pageInputDirty = false;
-    if (!jumpIntended) pendingJumpValue = null;
+    if (jumpIntended) {
+      jumpIntended = false;
+      return;
+    }
+    pendingJumpValue = null;
     jumpIntended = false;
     refreshControls();
   });
