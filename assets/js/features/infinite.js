@@ -31,6 +31,9 @@ const PULL_SETTLE_MAX = 420;   // 回落时长上限(ms)：避免高空白区落
 const PULL_TEXT_NEXT = '↑↑(•̀ᴗ•́)و 上滑看更多';
 const PULL_TEXT_END = '(￣▽￣)~* 到底啦，我是有底线的';
 const DIRECTION_LOCK_MS = 600; // 方向互斥冷窗(ms)：确认加载任一方后的短暂窗口内忽略该方向一切触发
+const JUMP_SCROLL_SETTLE_MS = 1200; // 跳转后滚动回位抑制窗口(ms)：覆盖 swup 前进导航
+                                    // smooth 滚回顶部的动画期，期间忽略上一页自动触发，
+                                    // 防止回位动画流经顶部触发区把刚跳到的页码回退一页
 const PREV_GESTURE_COOLDOWN = 300; // 下拉手势防抖(ms)：同一轮下拉的连续事件只生效一次
 const JUMP_PENDING_RETRY_MS = 1200; // 跳转防重锁复位(ms)：跳转导航启动后短暂窗口内忽略重复提交
 const WHEEL_STEP_MAX = 150;   // px：单次滚轮的位移记入上限，仅防极快惯性加速瞬间拉满弹跳
@@ -52,6 +55,12 @@ const state = {
   prevRequestedAt: 0,    // 最近一次显式下拉触发上一页的时间戳（手势防抖）
   pageInputDirty: false, // 页码输入框脏态：用户正在编辑期间，异步状态同步不得覆盖其值
   jumpPending: false,    // 跳转防重守卫：一次跳转在途时忽略重复提交
+  jumpAt: 0,             // 最近一次页码跳转的发起时间戳（模块级、跨实例保留）：
+                         // 跳转走 swup SPA 整页导航，scroll-plugin 前进导航会用
+                         // smooth 动画把视口滚回顶部，该动画自上而下流经顶部触发区
+                         // （scrollY 尚大时哨兵离视口 → prevArmed 武装，回落到 0 时
+                         // 触发 loadPrev），会把刚跳到的页码又回退一页（输入 5 停 4）。
+                         // 据此开「跳转后滚动回位抑制窗口」，期间忽略上一页自动触发
   epoch: 0,              // 实例代次：每次 init()/destroy() 递增。fetch 在途期间
                          // SPA 换页会重绑 state 引用，旧页在途响应返回后按代次
                          // 比对即可识别「旧实例残留」，杜绝把旧页数据写进新页
@@ -501,6 +510,7 @@ function onTouchEnd() {
 /** 顶部滚动兜底：与顶部 IO 互为保险，离开触发区上膛、回拉触发上一页。 */
 function checkScroll() {
   if (!isLive()) return;
+  if (jumpScrollSettling()) return; // 跳转后回位动画流经顶部触发区，抑制上一页自动触发
   if (window.scrollY <= TOP_TRIGGER_ZONE) {
     if (!state.loading && state.prevArmed && !state.prevFinished) {
       // 方向互斥：刚确认加载上一页/下一页后的冷窗内，不因回滚到顶瞬间误触发上一页
@@ -528,6 +538,16 @@ function directionLocked(dir) {
   return performance.now() - base < DIRECTION_LOCK_MS;
 }
 
+/** 跳转后滚动回位抑制窗口：页码跳转走 swup SPA 整页导航，scroll-plugin 前进
+    导航会用 smooth 动画把视口滚回顶部。动画自上而下流经顶部触发区时，
+    scrollY 尚大 → prevArmed 被武装，回落到 0 的瞬间 checkScroll 会误触发一次
+    loadPrev，把刚跳到的页码又回退一页（症状：输入 5 停在 4、输入 8 停在 7，
+    且期间数字「蹦」几下）。跳转发起后在本窗口内忽略上一页的一切自动触发。 */
+function jumpScrollSettling() {
+  if (!state.jumpAt) return false; // 从未跳转：不抑制（也避免首次加载 performance.now 尚小被误判）
+  return performance.now() - state.jumpAt < JUMP_SCROLL_SETTLE_MS;
+}
+
 /** 显式「下拉回上一页」请求：位于顶部触发区且下拉方向明确时触发。
     不依赖 prevArmed（显式手势即意图，覆盖跳转分页后列表过短、
     滚动事件/哨兵 IO 均无法武装的短页与欠一档页），但受三重守卫：
@@ -537,6 +557,7 @@ function directionLocked(dir) {
     - 手势防抖：同一轮下拉的连续事件只生效一次。 */
 function requestPrev() {
   if (!isLive()) return;
+  if (jumpScrollSettling()) return; // 跳转后回位窗口内忽略上一页请求
   if (state.loading || state.prevFinished) return;
   if (directionLocked('prev')) return;
   if (performance.now() - state.prevRequestedAt < PREV_GESTURE_COOLDOWN) return;
@@ -737,6 +758,7 @@ function maybeAutoPrev() {
 
 /** 顶部触发：哨兵进入顶部触发区间 → 加载上一页；离开视口后重新上膛。 */
 function handleTop(entries) {
+  if (jumpScrollSettling()) return; // 跳转后回位窗口内哨兵不触发上一页
   const anyIn = entries.some((entry) => entry.isIntersecting);
   if (anyIn) {
     const inZone = entries.some(
@@ -801,6 +823,7 @@ function bindJump() {
     // 旧实例在途的回包会照常通过校验并把旧页码写进地址栏（跳 5 变 4 的
     // 根因窗口）。这里抢先提升代次，使换页前的一切在途回包返回即被丢弃。
     state.jumpPending = true;
+    state.jumpAt = performance.now(); // 记录跳转发起时刻，供 jumpScrollSettling 抑制回位误触发
     state.epoch += 1;
     // 并发锁同步清零：被注销的在途请求的 finally 会按代次比对提前返回、
     // 不再复位 loading。此处主动复位，避免「跳转被守卫拦截未离站」时
