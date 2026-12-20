@@ -464,6 +464,9 @@ body.is-page #xhs-sidenav-main { display: none; }
      在「locked body ↔ 仍可滚的 html 根」间判定会产生「上滑一段即止、须等
      手势超时重启」的间歇卡顿；维持背景可滚即无此竞态。 */
   .xhs-menu-btn { display: inline-flex; }
+  /* 文章页目录关闭（无 .xhs-sidenav-page 抽屉渲染）时，汉堡无抽屉可开，随之一并隐藏；
+     列表页主导航抽屉仍在，此规则不命中（is-page 才生效） */
+  body.is-page:not(:has(.xhs-sidenav-page)) .xhs-menu-btn { display: none; }
 
   /* 抽屉遮罩：display 常驻、通过 opacity 渐显渐隐（display 无法过渡）。
      始终 pointer-events:none——遮罩只做纯视觉暗化，绝不接管触摸：
@@ -673,6 +676,9 @@ body.is-page #xhs-sidenav-main { display: none; }
     'toc comments';
   gap: 2rem;
   align-items: start;
+  /* 底部留白：正文/评论最后一行与固定页脚之间留出呼吸空间，
+     避免滚动到底时文字紧贴页脚难以收尾阅读 */
+  padding-bottom: var(--space-12);
   /* 整体上移 1rem：收窄面包屑/正文标题与顶栏之间的空带（main 顶部内边距 2rem → 1rem）；
      同时使左栏静态位 = sticky 钉位（navbar + 1rem），左栏自此不再随滚动发生垂直位移 */
   margin-top: calc(-1 * var(--space-4));

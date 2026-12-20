@@ -28,6 +28,27 @@ main {
   padding: var(--space-8) var(--space-6);
 }
 
+/* ── 无障碍：跳转主内容链接（skip-link）────────────────
+   始终渲染于 baseof 的 body 顶部，默认移出视口、仅键盘聚焦时滑入可见。
+   这是基础可访问性（键盘用户跳过导航直达正文），不随 features.accessible 开关
+   而消失——否则关闭该开关时链接会以普通正文形态裸露在页面左上角。 */
+.skip-link {
+  position: fixed;
+  top: -48px;
+  left: 0.75rem;
+  z-index: 9999;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-sm, 6px);
+  background: var(--color-accent, #ff2442);
+  color: #fff;
+  font-weight: 600;
+  transition: top 0.2s var(--ease, ease);
+}
+
+.skip-link:focus {
+  top: 0.75rem;
+}
+
 /* ── 页面切换过渡（Phase 2 · swup SPA）──────────────── */
 /* swup v4 fade-through：动画期间 <html> 先获得 is-leaving（旧内容淡出），
    内容替换后获得 is-rendering（新内容淡入），动画结束 clear()。 */

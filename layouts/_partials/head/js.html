@@ -19,10 +19,17 @@
 {{- /* 2) SPA 层（swup）：仅在 features.spa 开启时打包。
   注意：不能用 `site.Params.features.spa | default true` —— Hugo 的 default
   会把布尔 false 视为「空值」替换成 true，导致 spa=false 永远关不掉。
-  改用 `ne ... false`：显式 false 关闭，省略/未配置则按主题默认开启。 */}}
+  改用 `ne ... false`：显式 false 关闭，省略/未配置则按主题默认开启。
+
+  [data-lang-switch] 容器仅 i18n 开启且站点语言数 > 1 时由 lang-switch.html 渲染；
+  若 swup 的 containers 固定包含该选择器，i18n=false 时容器缺失会让 replaceContent
+  判定「容器不匹配」抛错、SPA 导航整体失败。故把 hasLangSwitch 经 js.Build params
+  注入 swup-loader（其条件与 lang-switch.html 严格一致），动态收敛容器列表。 */}}
 {{- if ne site.Params.features.spa false }}
+  {{- $hasLangSwitch := and site.Params.features.i18n (gt (len hugo.Sites) 1) }}
+  {{- $swupOpts := merge $jsOpts (dict "params" (dict "hasLangSwitch" $hasLangSwitch)) }}
   {{- with resources.Get "js/spa/swup-loader.js" }}
-    {{- with . | js.Build $jsOpts }}
+    {{- with . | js.Build $swupOpts }}
       {{- if hugo.IsDevelopment }}
         <script src="{{ .RelPermalink }}"></script>
       {{- else }}

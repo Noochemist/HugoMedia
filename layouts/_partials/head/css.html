@@ -21,7 +21,7 @@
 {{- /* 3) 功能层（Phase 3）：按 features 开关条件加载对应 CSS */}}
 {{- $f := site.Params.features | default dict }}
 {{- /* 3a) 始终加载的核心功能 CSS（响应式布局 3.1、短代码 3.12） */}}
-{{- $alwaysCss := slice "css/features/responsive.css" "css/features/shortcodes.css" }}
+{{- $alwaysCss := slice "css/features/responsive.css" "css/features/shortcodes.css" "css/features/syntax-base.css" }}
 {{- range $file := $alwaysCss }}
   {{- with resources.Get $file }}
     {{- with . | css.Build $cssOpts }}
@@ -32,7 +32,6 @@
 {{- /* 3b) 按开关加载的功能 CSS */}}
 {{- $featureCss := dict
   "darkMode"       "css/features/darkmode.css"
-  "syntaxHighlight" "css/features/syntax.css"
   "codeCopy"       "css/features/syntax.css"
   "toc"            "css/features/toc.css"
   "printFriendly"  "css/features/print.css"

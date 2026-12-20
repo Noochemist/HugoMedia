@@ -13,7 +13,7 @@
 {{- $toc := "" }}
 {{- if $tocOn }}{{ $toc = .TableOfContents }}{{ end }}
 {{- $tags := .GetTerms "tags" }}
-{{- if or $toc $tags }}
+{{- if $tocOn }}
   <aside class="xhs-toc toc-frame" data-pagefind-ignore>
     {{- partial "page/page-sidebar-xhs.html" . }}
   </aside>
@@ -28,16 +28,19 @@
     </p>
     <div class="xhs-copy">{{ .Content }}</div>
   </div>
-  {{- /* 评论区：跟随主列置于正文底部，Pagefind 不索引 */}}
+  {{- /* 评论区：跟随主列置于正文底部，Pagefind 不索引。
+        comments 关闭时整块（含标题与分隔线）一并省略，正文底部不留残影 */}}
+  {{- if site.Params.features.comments }}
   <section class="xhs-comments" data-pagefind-ignore aria-label="评论">
     <h3>评论</h3>
     {{- partial "features/comments.html" . }}
   </section>
+  {{- end }}
   {{- /* 窄屏汉堡抽屉：与顶栏汉堡按钮（data-nav-drawer-toggle，aria-controls=xhs-sidenav）联动。
         桌面（>768px）隐藏仅由左侧栏承担；≤768px 时正文左栏隐藏，
         目录+标签收进本抽屉（复用 .xhs-sidenav 的抽屉交互契约，id 与导航抽屉一致，
         home/section 的导航侧栏与页面抽屉互斥出现，不会 id 冲突） */}}
-  {{- if or $toc $tags }}
+  {{- if $tocOn }}
     <aside id="xhs-sidenav" class="xhs-sidenav xhs-sidenav-page toc-frame" data-pagefind-ignore aria-label="{{ i18n "tags" | default "目录与标签" }}">
       {{- partial "page/page-sidebar-xhs.html" . }}
     </aside>

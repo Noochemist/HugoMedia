@@ -7,9 +7,15 @@
    外层外壳样式由 syntax.css 的 .highlight > .highlight 平整。 */}}
 {{- $code := .Inner }}
 {{- $lang := .Type | default "text" }}
+{{- /* syntaxHighlight 关闭时跳过 Chroma 高亮，直出纯 <pre><code>（内联样式随 highlight 一并消失） */}}
+{{- $hl := ne site.Params.features.syntaxHighlight false }}
 <div class="highlight" data-lang="{{ $lang }}">
   <div class="codeblock-head" data-copy-target>
     <span class="codeblock-lang">{{ $lang }}</span>
   </div>
-  {{ highlight $code $lang }}
+  {{- if $hl }}
+    {{ highlight $code $lang }}
+  {{- else }}
+    <pre><code>{{ $code }}</code></pre>
+  {{- end }}
 </div>

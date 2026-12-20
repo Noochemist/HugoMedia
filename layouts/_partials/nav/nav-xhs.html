@@ -33,8 +33,6 @@
     <input class="xhs-search-input" type="search" placeholder="{{ i18n "searchPlaceholder" | default "搜索" }}" aria-label="{{ i18n "searchLabel" | default "搜索" }}" data-search-input>
     <div class="search-ui__results" data-search-results role="listbox"></div>
   </div>
-  {{- else }}
-  <input class="xhs-search" type="search" placeholder="搜索笔记" aria-label="搜索">
   {{- end }}
   {{- /* 右侧功能区：分享（仅文章页显示）+ 视图切换（列表页显示）+ Dark Mode + 语言切换
         分享/视图切换两个按钮都渲染在 header（SPA 不重挂 header），
