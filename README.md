@@ -19,18 +19,18 @@
 
 ## 安装 / Installation
 
-两种方式：作为集合仓库的子模块引入（便于跟随更新），或直接克隆主题目录。
+两种方式：以 Git Submodule 引入（便于跟随更新，推荐），或直接克隆主题目录。
 
-Two ways: pull HugoMedia in as a submodule of the collection repo (easy to track updates), or clone the theme directory directly.
+Two ways: pull HugoMedia in as a Git submodule (easy to track updates, recommended), or clone the theme directory directly.
 
 ```bash
 # 方式一：Git Submodule（推荐）/ recommended
 cd your-hugo-site
-git submodule add git@github.com:Noochemist/Noogo_theme.git themes/HugoMedia
+git submodule add https://github.com/Noochemist/HugoMedia.git themes/HugoMedia
 git submodule update --init --recursive
 
 # 方式二：Git Clone
-git clone --depth 1 git@github.com:Noochemist/Noogo_theme.git themes/HugoMedia
+git clone --depth 1 https://github.com/Noochemist/HugoMedia.git themes/HugoMedia
 ```
 
 ## 快速开始 / Quick Start
@@ -148,9 +148,9 @@ Remaining: wire up the other four styles' templates; polish/validation (style sw
 
 ## 许可证 / License
 
-HugoMedia 以 [MIT](../LICENCE.md) 发布，可自由使用、修改与分发，副本需保留版权与许可声明。
+HugoMedia 以 [MIT](LICENCE.md) 发布，可自由使用、修改与分发，副本需保留版权与许可声明。
 
-HugoMedia is released under the [MIT](../LICENCE.md) license. You are free to use, modify and distribute it, provided the copyright and permission notice is retained in all copies.
+HugoMedia is released under the [MIT](LICENCE.md) license. You are free to use, modify and distribute it, provided the copyright and permission notice is retained in all copies.
 
 ---
 
