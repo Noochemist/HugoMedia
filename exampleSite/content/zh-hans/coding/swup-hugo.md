@@ -376,7 +376,7 @@ layouts/
 
 如果主题采用 Hugo Pipes 管理 CSS 和 JS，可以通过 npm 安装 Swup 依赖。
 
-在主题或站点的 npm 项目目录中执行：
+在站点根的 npm 项目目录中执行：
 
 ``` bash
 npm install swup

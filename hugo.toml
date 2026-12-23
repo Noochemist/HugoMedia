@@ -349,22 +349,25 @@ theme = "."
     min = "0.140.0"
 
 # ───────────────────────────────────────────────────────────
-# 安全：放行 npm 依赖的读取（swup 等由 Hugo js.Build 从 node_modules 打包）
-# ⚠️ 注意：Hugo 出于安全考虑【不会】合并主题配置里的 [security] 段，
-# 请把下面这段复制到【你的站点】hugo.toml（而非主题内）才能生效。
-# 默认 allowread = ['.'] 只允许读取站点工作目录；当主题位于工作目录之外
-# （Hugo Modules 缓存 / exampleSite 符号链接）时，需加入主题 node_modules：
+# 安全：放行 npm 依赖的读取（swup / KaTeX / Mermaid 等由 Hugo js.Build 从 node_modules 打包）
+# ⚠️ 注意：Hugo 出于安全考虑【不会】合并主题配置里的 [security] 段。
+# npm 依赖应安装在【站点根目录】的 node_modules（本主题不再在自身目录内安装依赖），
+# Hugo js.Build 从站点工作目录向上查找即可命中，默认 allowread = ['.'] 已覆盖，
+# 无需再放行 '../node_modules' 等外部目录。仅当确有站点工作目录之外的
+# node_modules 时，才需在【你的站点】hugo.toml 显式放行：
 #
 #   [security]
 #     [security.node]
 #       [security.node.permissions]
 #         allowread = ['.', '../node_modules']
 #
-# 若主题以子模块方式放在站点 themes/ 目录下，则默认 '.' 已覆盖，无需此配置。
+# 若主题以子模块方式放在站点 themes/ 目录下，同样在站点根执行 npm install 即可。
 # ───────────────────────────────────────────────────────────
 
-# swup 通过 npm 安装，Hugo js.Build 从 node_modules 打包
-# 需要先执行: npm init && npm install swup @swup/preload-plugin @swup/scroll-plugin
+# npm 依赖（swup / @swup/* / katex / mermaid）与 Pagefind 安装在站点根目录，
+# 由站点的 package.json 声明（示例见 exampleSite/package.json），站点根执行：
+#   npm install
+# Hugo js.Build 从站点根 node_modules 打包 swup 等依赖。
 
 # ───────────────────────────────────────────────────────────
 # 服务器

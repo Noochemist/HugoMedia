@@ -33,6 +33,20 @@ git submodule update --init --recursive
 git clone --depth 1 https://github.com/Noochemist/HugoMedia.git themes/HugoMedia
 ```
 
+拉取主题后，在**你的站点根目录**（`hugo.toml` 所在目录，而非主题目录）安装前端构建依赖——`swup` SPA 及其插件、KaTeX、Mermaid 由 Hugo `js.Build` 打包，Pagefind 用于生成搜索索引。可直接复制主题自带的 `exampleSite/package.json` 到站点根后 `npm install`，或手动安装：
+
+After pulling the theme, install the front-end build dependencies at your **site root** (the directory containing `hugo.toml`, not the theme directory) — swup SPA and its plugins, KaTeX and Mermaid are bundled by Hugo's `js.Build`, and Pagefind builds the search index. Copy the bundled `exampleSite/package.json` to your site root and run `npm install`, or install manually:
+
+```bash
+cd your-hugo-site
+npm install swup @swup/preload-plugin @swup/scroll-plugin katex mermaid
+npm install --save-dev pagefind
+```
+
+> **依赖必须装在站点根目录**：Hugo 的 `js.Build` 只从站点工作目录向上查找 `node_modules`，主题目录内的 `node_modules` 不会被解析。
+>
+> Dependencies must live at the **site root**: Hugo's `js.Build` resolves `node_modules` upwards from the site's working directory only.
+
 ## 快速开始 / Quick Start
 
 站点根 `hugo.toml` 引入主题并设定风格即可：
@@ -47,9 +61,15 @@ theme          = 'HugoMedia'
   style = 'xhs'   # 可选：xhs | zhihu | wechat | medium | quora
 ```
 
-随后进入主题的 `exampleSite` 运行 `hugo server` 即可预览演示。
+随后进入主题的 `exampleSite` 安装依赖并启动预览：
 
-Then run `hugo server` inside the theme's `exampleSite` to preview the demo.
+Then install dependencies and start the preview inside the theme's `exampleSite`:
+
+```bash
+cd themes/HugoMedia/exampleSite
+npm install
+npm run dev    # 等价 hugo server --disableFastRender
+```
 
 ## 特性与配置 / Features & Configuration
 
@@ -101,9 +121,10 @@ Drop a `cover.*` file into a post's leaf bundle and it is picked up automaticall
 
 **1. 运行主题自带的示例站点**
 
-在主题根目录执行：
+进入主题的 `exampleSite` 目录执行：
 
 ```bash
+cd themes/HugoMedia/exampleSite
 npm run build
 ```
 
@@ -111,9 +132,10 @@ npm run build
 
 **2. 在你自己用本主题搭建的站点中使用**
 
-先执行 Hugo 构建生成站点产物，再生成索引：
+先安装 Pagefind（构建时生成索引的工具，可作为 devDependency），再执行 Hugo 构建并生成索引：
 
 ```bash
+npm install --save-dev pagefind
 hugo
 npx pagefind --site public
 ```

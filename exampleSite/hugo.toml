@@ -63,14 +63,13 @@ defaultContentLanguage = 'zh-hans'
     [languages.vi.params]
       shortLabel = '越'
 
-# 主题通过 npm 依赖（swup 等）供 Hugo js.Build 打包。
-# Hugo 不合并主题配置中的 [security]，必须在站点配置里显式放行：
-# 此处 themes/HugoMedia 是指向主题根目录的符号链接（位于站点工作目录之外），
-# 故把主题 node_modules 加入 allowread 白名单。
+# 主题通过 npm 依赖（swup / KaTeX / Mermaid 等）供 Hugo js.Build 打包，
+# 依赖安装在站点根（本 exampleSite）的 node_modules。Hugo js.Build 从工作目录
+# 向上查找即可命中，默认 allowread = ['.'] 已覆盖，无需放行外部目录。
 [security]
   [security.node]
     [security.node.permissions]
-      allowread = ['.', '../node_modules']
+      allowread = ['.']
 
 [params.comments]
     provider  = "giscus"

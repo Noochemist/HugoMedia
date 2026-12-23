@@ -1,0 +1,22 @@
+{
+  "name": "hugomedia-example",
+  "version": "0.1.0",
+  "description": "HugoMedia example site. npm dependencies live at the site root so Hugo js.Build can bundle swup / KaTeX / Mermaid; Pagefind builds the search index.",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "build": "hugo --minify && npx pagefind --site public",
+    "dev": "hugo server --disableFastRender",
+    "search": "npx pagefind --site public"
+  },
+  "dependencies": {
+    "@swup/preload-plugin": "^3.2.12",
+    "@swup/scroll-plugin": "^4.0.0",
+    "katex": "^0.16.11",
+    "mermaid": "^10.9.1",
+    "swup": "^4.10.0"
+  },
+  "devDependencies": {
+    "pagefind": "^1.6.0"
+  }
+}
