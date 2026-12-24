@@ -135,8 +135,11 @@ theme = "."
 
   # ── 站点头像 ────────────────────────────────────
   # 顶部导航最左端圆形头像（CSS 圆形遮罩自动裁剪），头像右侧为站名。
-  # 图片约定放在 assets/images/ 目录；省略 avatar 时使用主题内置 images/avatar.jpg。
-  # 值不写目录：avatar = "logo.png"     → assets/images/logo.png
+  # 图片约定放在 assets/images/ 目录，文件名为 avatar.*；省略 avatar 时按
+  # jpg → jpeg → png → webp → svg → gif → avif 顺序自动探测首个命中，
+  # 故只需把 avatar.jpg / avatar.png 等拷入 assets/images/ 即可生效，无需显式配置。
+  # 全部未命中时回退主题内置 images/avatar-default.jpg。
+  # 显式配置时优先使用本项：值不写目录 → assets/images/ 下，如 avatar = "logo.png"
   # 也可填写含目录的相对路径：avatar = "brand/logo.png" → assets/brand/logo.png
   # avatar = "logo.png"
 
@@ -199,6 +202,8 @@ theme = "."
     # twitterCreator = "@author"
 
   # ── 作者卡片 ────────────────────────────────────────────
+  # 注意：此处的 avatar 是文章页 / 卡片内的作者头像（静态资源路径），
+  # 不作为顶部导航的站点头像使用；站点头像由上方 [params].avatar 控制。
   [params.author]
     name        = "Your Name"
     avatar      = "/images/avatar.jpg"

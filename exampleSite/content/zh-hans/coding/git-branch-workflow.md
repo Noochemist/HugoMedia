@@ -501,7 +501,7 @@ git merge feature/my-feature
 
 将 `feature/my-feature` 中的提交和修改整合到当前分支。
 
-<text weight="medium">注意：合并目标是当前所在分支。</text>
+> 注意：合并目标是当前所在分支。
 
 如果当前在 `main`：
 

@@ -7,14 +7,17 @@ defaultContentLanguage = 'zh-hans'
 
 # ── 站点头像（可选）───────────────────────────────
 # 顶部导航最左端的圆形头像（CSS 圆形遮罩自动裁剪），头像右侧为站名。
-# 图片默认放在站点 assets/images/ 目录；省略 avatar 时使用主题内置
-# HugoMedia/assets/images/avatar.jpg。
+# 图片默认放在站点 assets/images/ 目录，文件名为 avatar.*；省略 avatar 时按
+# jpg → jpeg → png → webp → svg → gif → avif 顺序自动探测首个命中，
+# 全部未命中时回退主题内置 HugoMedia/assets/images/avatar-default.jpg。
 # 值不写目录：avatar = "logo.png"     → assets/images/logo.png
 # 也可填写含目录的相对路径：avatar = "brand/logo.png" → assets/brand/logo.png
 [params]
   # avatar = "logo.png"
 
 # ── 作者卡片 ────────────────────────────────────────────
+# 注意：此处的 avatar 是文章页 / 卡片内的作者头像（静态资源路径），
+# 不作为顶部导航的站点头像使用；站点头像由上方 [params].avatar 控制。
   [params.author]
     name        = "Noochemist"
     avatar      = "/images/avatar.jpg"

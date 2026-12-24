@@ -5,7 +5,7 @@
 {{- $siteAuthor := (site.Params.author | default dict).name | default site.Title }}
 {{- $pageAuthor := .Params.author }}
 {{- if reflect.IsMap $pageAuthor }}{{ $siteAuthor = $pageAuthor.name | default $siteAuthor }}{{ else if $pageAuthor }}{{ $siteAuthor = $pageAuthor }}{{ end }}
-{{- $locale := site.Language.LanguageCode | default site.Language.Lang | replaceRE "-" "_" }}
+{{- $locale := site.Language.Locale | default site.Language.Lang | replaceRE "-" "_" }}
 {{- $ogImage := "" }}
 {{- with .Resources.GetMatch "og.*" }}{{ $ogImage = .Permalink }}
 {{- else }}{{ with $meta.ogImage }}{{ $ogImage = . | absURL }}
@@ -24,8 +24,8 @@
 {{- /* OpenGraph */}}
 <meta property="og:type" content="{{ $type }}">
 <meta property="og:locale" content="{{ $locale }}">
-{{- range site.Sites }}{{ if ne .Language.Lang $.Site.Language.Lang }}
-<meta property="og:locale:alternate" content="{{ .Language.LanguageCode | default .Language.Lang | replaceRE "-" "_" }}">
+{{- range hugo.Sites }}{{ if ne .Language.Lang $.Site.Language.Lang }}
+<meta property="og:locale:alternate" content="{{ .Language.Locale | default .Language.Lang | replaceRE "-" "_" }}">
 {{- end }}{{ end }}
 <meta property="og:title" content="{{ $title }}">
 <meta property="og:description" content="{{ $desc }}">

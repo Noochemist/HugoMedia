@@ -9,19 +9,30 @@
     {{- with resources.Get "icons/features/menu.svg" }}<span class="menu-ico" aria-hidden="true">{{ .Content | safeHTML }}</span>{{ end }}
   </button>
   <a class="xhs-logo" href="{{ site.Home.RelPermalink }}">
-    {{- /* 站点头像：site.Params.avatar 不写目录时默认取 assets/images/ 下；
-        缺省使用主题内置 images/avatar.jpg；指定图缺失时回退缺省 */}}
-    {{- $avatarPath := "images/avatar.jpg" }}
+    {{- /* 站点头像：site.Params.avatar 显式指定时优先使用；
+        未指定或指定文件缺失时，按常用格式顺序自动探测 assets/images/avatar.* 的首个命中，
+        故用户仅需把 avatar.jpg/jpeg/png/webp/svg/gif/avif 拷入 assets/images/ 即可生效；
+        全部未命中时回退主题内置 images/avatar-default.jpg */}}
+    {{- $avatar := false }}
     {{- with site.Params.avatar | default "" }}
-      {{- if strings.Contains . "/" }}{{ $avatarPath = . }}
-      {{- else }}{{ $avatarPath = printf "images/%s" . }}{{ end }}
+      {{- $p := . }}
+      {{- if not (strings.Contains . "/") }}{{ $p = printf "images/%s" . }}{{ end }}
+      {{- $avatar = resources.Get $p }}
     {{- end }}
-    {{- with $img := resources.Get $avatarPath }}
-    <img class="xhs-logo-avatar" src="{{ $img.RelPermalink }}" alt="" loading="eager" decoding="async">
-    {{- else }}
-      {{- with resources.Get "images/avatar.jpg" }}
-      <img class="xhs-logo-avatar" src="{{ .RelPermalink }}" alt="" loading="eager" decoding="async">
+    {{- if not $avatar }}
+      {{- range $ext := slice "jpg" "jpeg" "png" "webp" "svg" "gif" "avif" }}
+        {{- if not $avatar }}
+          {{- with resources.Get (printf "images/avatar.%s" $ext) }}
+            {{- $avatar = . }}
+          {{- end }}
+        {{- end }}
       {{- end }}
+    {{- end }}
+    {{- if not $avatar }}
+      {{- with resources.Get "images/avatar-default.jpg" }}{{ $avatar = . }}{{ end }}
+    {{- end }}
+    {{- with $avatar }}
+    <img class="xhs-logo-avatar" src="{{ .RelPermalink }}" alt="" loading="eager" decoding="async">
     {{- end }}
     <span class="xhs-logo-name">{{ site.Title }}</span>
   </a>
