@@ -1,0 +1,101 @@
+# 文言（繁體）翻譯 · HugoMedia 主題預設 i18n
+# 站點可用 exampleSite/i18n/ 同名檔案覆蓋，無需改動主題。
+# 文言以繁體行文；國旗與中文同用中國旗，評論語言與中文同用 zh-CN（不採港台）。
+
+# ── 導覽選單（menu.main 的 name 引用這些鍵）──
+[home]
+  other = "首頁"
+[posts]
+  other = "文章"
+[about]
+  other = "關於"
+[coding]
+  other = "編程"
+[recommends]
+  other = "推薦"
+[projects]
+  other = "項目"
+[collections]
+  other = "合集"
+[collects]
+  other = "合集"
+[tags]
+  other = "標籤"
+
+# ── 通用 UI ──
+[languageSwitch]
+  other = "切換言語"
+[skipToContent]
+  other = "跳至正文"
+[searchPlaceholder]
+  other = "搜尋"
+[searchLabel]
+  other = "站內搜尋"
+[toggleTheme]
+  other = "切換明暗模式"
+[toggleView]
+  other = "切換網格/列表視圖"
+[toc]
+  other = "目錄"
+[tocExpandAll]
+  other = "展開全部子標題"
+[tocCollapseAll]
+  other = "摺疊全部子標題"
+[minutes]
+  other = "分鐘"
+[readingTime]
+  other = "閱"
+[words]
+  other = "字"
+[email]
+  other = "郵箱"
+[browserNoVideo]
+  other = "瀏覽器不支援影片元素"
+[browserNoAudio]
+  other = "瀏覽器不支援音訊元素"
+
+# ── 分享模組 ──
+[share]
+  other = "分享"
+[shareTo]
+  other = "分享至"
+[shareDownload]
+  other = "下載 PDF"
+[share_twitter]
+  other = "Twitter"
+[share_facebook]
+  other = "Facebook"
+[share_qq]
+  other = "QQ"
+[share_telegram]
+  other = "Telegram"
+[share_linkedin]
+  other = "LinkedIn"
+[share_whatsapp]
+  other = "WhatsApp"
+[share_reddit]
+  other = "Reddit"
+[share_email]
+  other = "郵箱"
+[share_xiaohongshu]
+  other = "小紅書"
+[share_zhihu]
+  other = "知乎"
+[share_weibo]
+  other = "微博"
+[share_wechat]
+  other = "微信"
+[share_x]
+  other = "X"
+[share_mastodon]
+  other = "Mastodon"
+[shareCopied]
+  other = "連結已複製"
+[prevNext]
+  other = "前篇 / 後篇"
+[prevPost]
+  other = "前篇"
+[nextPost]
+  other = "後篇"
+[toTop]
+  other = "返回頂端"

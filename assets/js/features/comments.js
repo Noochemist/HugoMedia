@@ -93,7 +93,7 @@ function mountGiscus(el) {
   s.setAttribute('data-theme', 'preferred_color_scheme');
   /* giscus 语言白名单用 BCP47 大驼峰（zh-CN/zh-TW），Hugo 站点 lang 可能为语言键（如 zh-hans），
      注入前归一化，避免 giscus 按无效语言构造子页 src（/zh-hans/...）导致空白；其余语言照传。 */
-  const GISCUS_LANG = { 'zh-hans': 'zh-CN', 'zh-hant': 'zh-TW' };
+  const GISCUS_LANG = { 'zh-hans': 'zh-CN', 'zh-hant': 'zh-TW', 'zh-lit': 'zh-CN' };
   const giscusLang = GISCUS_LANG[document.documentElement.lang] || document.documentElement.lang || 'zh-CN';
   s.setAttribute('data-lang', giscusLang);
   s.setAttribute('data-input-position', 'top');
