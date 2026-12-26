@@ -3,6 +3,7 @@
    由 features/index.js 挂载，暴露 window.__HUGO_THEME__.viewToggle。
    按钮位于顶栏（SPA 不重挂 header），故只需 initOnce，事件委托到 document。 */
 
+// 键名与 head.html 内联「无闪烁恢复」脚本保持一致，改动须同步两处
 const STORAGE_KEY = 'hugomedia-view';
 
 const STORAGE = (() => {

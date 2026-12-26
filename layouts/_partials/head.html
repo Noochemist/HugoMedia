@@ -1,5 +1,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+{{- /* 视图模式无闪烁恢复（viewToggle）：语言切换为整页导航（lang-switch 链接带 data-no-swup），
+      服务端不直出 data-view；若等 main.js 在 DOMContentLoaded 后才恢复 data-view，整页刷新时
+      会先按默认网格（卡片）渲染一帧、再切到列表，形成「先卡片后列表」闪烁。
+      此内联脚本在 <head> 同步执行、早于首帧渲染，直接从 localStorage 恢复 data-view，
+      存储键与 view-toggle.js 的 STORAGE_KEY（hugomedia-view）保持一致。 */}}
+{{- if site.Params.features.viewToggle }}
+<script>
+  (function () {
+    try {
+      if (localStorage.getItem('hugomedia-view') === 'list') {
+        document.documentElement.setAttribute('data-view', 'list');
+      }
+    } catch (e) { /* 隐私模式等场景静默失败 */ }
+  })();
+</script>
+{{- end }}
 {{- with resources.Get "images/favicon.png" }}
 <link rel="icon" type="image/png" href="{{ .RelPermalink }}">
 <link rel="apple-touch-icon" href="{{ .RelPermalink }}">
