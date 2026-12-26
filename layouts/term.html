@@ -4,7 +4,9 @@
   {{- $style := site.Params.style | default "xhs" }}
   {{- if not (in $implemented $style) }}{{ $style = "xhs" }}{{ end }}
   {{- /* section 主体：标题 + 文章列表（复用首页卡片结构，摘要由卡片 partial 输出） */}}
-  {{- /* 分页（功能层）：根级统一计算 Paginator，风格 partial 只消费分页后的页集 */}}
-  {{- $pager := .Paginate .Pages }}
+  {{- /* 分页（功能层）：根级统一计算 Paginator，风格 partial 只消费分页后的页集
+        先经 content/list-pages.html 预处理（pin 置顶排序 + 按开关过滤无 front matter 文章） */}}
+  {{- $pages := partial "content/list-pages.html" .Pages }}
+  {{- $pager := .Paginate $pages }}
   {{- partial (printf "section/section-%s.html" $style) (dict "page" . "pager" $pager) }}
 {{ end }}

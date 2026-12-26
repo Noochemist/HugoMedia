@@ -98,3 +98,5 @@
   other = "次の記事"
 [toTop]
   other = "トップへ戻る"
+[pinned]
+  other = "ピン留め"

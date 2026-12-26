@@ -8,7 +8,13 @@
 {{- $authorName := $siteAuthorName }}
 {{- if reflect.IsMap $pageAuthor }}{{ $authorName = $pageAuthor.name | default $siteAuthorName }}{{ else if $pageAuthor }}{{ $authorName = $pageAuthor }}{{ end }}
 {{- $summary := .Description | default ((.Summary | plainify | htmlUnescape) | truncate 150) }}
+{{- $pinInfo := partial "content/pin-value.html" . }}
 <a class="xhs-card" href="{{ .RelPermalink }}">
+  {{- if $pinInfo.pinned }}
+  <span class="xhs-pin{{ if $pinInfo.all }} xhs-pin--all{{ end }}" role="img" aria-label="{{ i18n "pinned" | default "置顶" }}" title="{{ i18n "pinned" | default "置顶" }}">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1z"/></svg>
+  </span>
+  {{- end }}
   <span class="xhs-cover">
     {{- with .Resources.GetMatch "cover.*" }}
       <img src="{{ .RelPermalink }}" alt="{{ .Title }}" width="{{ .Width }}" height="{{ .Height }}" loading="lazy">

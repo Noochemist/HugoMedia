@@ -98,3 +98,5 @@
   other = "다음 글"
 [toTop]
   other = "맨 위로"
+[pinned]
+  other = "고정"

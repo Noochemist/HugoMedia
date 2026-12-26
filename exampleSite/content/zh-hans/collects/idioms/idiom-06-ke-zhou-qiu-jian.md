@@ -5,6 +5,7 @@ date: 2026-11-06
 published: 2026-11-06
 tags: ["成语", "寓言"]
 categories: ["汉语"]
+pin: 2
 ---
 
 ## 释义

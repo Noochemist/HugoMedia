@@ -1,6 +1,7 @@
 ---
 title: "Record of Yueyang Tower (excerpt)"
 author: Ouyang Xiu
+pin_all: 4
 date: 2026-11-16
 published: 2026-11-16
 tags: ["classical", "scenery", "mermaid"]

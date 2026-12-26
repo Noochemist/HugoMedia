@@ -1,5 +1,6 @@
 ---
 title: "守株待兔"
+pin_all: 7
 author: "示例"
 date: 2026-11-03
 published: 2026-11-03

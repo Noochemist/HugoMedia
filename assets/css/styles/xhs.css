@@ -273,6 +273,7 @@ body.style-xhs {
                                            --infinite-sec-right: 0; } }
 
 .xhs-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -284,6 +285,29 @@ body.style-xhs {
   transition: transform var(--duration) var(--ease);
 }
 .xhs-card:hover { transform: translateY(-2px); }
+/* ── 置顶徽标：固定在卡片右上角的小标签（声明 pin / pin_all 的文章）── */
+.xhs-pin {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--brand) 75%, transparent);
+  color: var(--brand-contrast);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 1;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+  pointer-events: none;
+}
+.xhs-pin svg { flex: none; }
+/* 全语言置顶（pin_all）徽标：背景改用紫色系，与本语言置顶（pin）的红色系区分 */
+.xhs-pin--all {
+  background: color-mix(in srgb, #8B5CF6 75%, transparent);
+}
 /* ── 板块页头部（section 列表页标题 + 描述）── */
 .xhs-section-head { margin-bottom: var(--grid-gap); }
 .xhs-section-title {

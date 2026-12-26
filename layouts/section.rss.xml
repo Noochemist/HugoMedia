@@ -1,5 +1,7 @@
 {{- /* RSS section feed（新规范 root 级模板）。对每个 section 目录生成独立 feed。 */}}
 {{- $pages := .RegularPages }}
+{{- /* pin 置顶排序 + 按开关过滤无 front matter 文章（与列表页一致） */}}
+{{- $pages = partial "content/list-pages.html" $pages }}
 {{- $limit := .Site.Config.Services.RSS.Limit | default 20 }}
 {{- if gt $limit 0 }}{{ $pages = $pages | first $limit }}{{ end }}
 {{- printf "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" | safeHTML }}

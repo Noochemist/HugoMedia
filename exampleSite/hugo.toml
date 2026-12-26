@@ -2,7 +2,7 @@ baseURL = 'https://example.org/'
 theme = 'HugoMedia'
 defaultContentLanguage = 'zh-hans'
 [pagination]
-  pagerSize = 9
+  pagerSize = 6
   path = 'page'
 
 # ── 站点头像（可选）───────────────────────────────
@@ -26,7 +26,11 @@ defaultContentLanguage = 'zh-hans'
     email       = "me@example.org"
 
 # 功能开关：仅列出与主题默认不同的值
+# 文章置顶：在文章 Front Matter 中声明数字变量 `pin`（如 `pin: 1`），值越小文章排序越靠前；
+# 声明 `pin_all`（如 `pin_all: 1`）则该文章在各语言下的关联文章一并置顶（值语义同 `pin`）。
+# 置顶文章排在最前并在文章卡片右上角显示 pinned 徽标，无需在此开关。
 # [params.features]
+#   requireFrontMatter = true  # 为 true 时忽略所有不含 front matter 的 Markdown 文章（主题默认 false）
 #   infiniteScroll = true
 
 [languages]

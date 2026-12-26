@@ -98,3 +98,5 @@
   other = "下一篇"
 [toTop]
   other = "回到顶部"
+[pinned]
+  other = "置顶"

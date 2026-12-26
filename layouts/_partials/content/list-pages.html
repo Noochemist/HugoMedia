@@ -1,0 +1,26 @@
+{{- /* list-pages.html — 列表页预处理：按需过滤无 front matter 文章 + pin / pin_all 置顶排序
+     入参 = 页集（Pages）；返回处理后页集。
+     1) site.Params.features.requireFrontMatter = true 时过滤无 front matter 文章；
+     2) 声明 pin / pin_all（含各语言关联文章）的文章按有效置顶值升序排在最前，其余文章保持原相对顺序。 */}}
+{{- $pages := . }}
+{{- if site.Params.features.requireFrontMatter }}
+  {{- $filtered := slice }}
+  {{- range $pages }}
+    {{- if partial "content/has-front-matter.html" . }}{{ $filtered = $filtered | append . }}{{ end }}
+  {{- end }}
+  {{- $pages = $filtered }}
+{{- end }}
+{{- $pinned := slice }}
+{{- $normal := slice }}
+{{- range $pages }}
+  {{- $info := partial "content/pin-value.html" . }}
+  {{- if $info.pinned }}{{ $pinned = $pinned | append (dict "page" . "v" $info.value) }}{{ else }}{{ $normal = $normal | append . }}{{ end }}
+{{- end }}
+{{- if gt (len $pinned) 0 }}
+  {{- /* 注意：排序键不可命名为 "value"，Hugo sort 会静默忽略该键导致不排序，故用 "v" */}}
+  {{- $pinned = sort $pinned "v" "asc" }}
+  {{- $sorted := slice }}
+  {{- range $pinned }}{{ $sorted = $sorted | append .page }}{{ end }}
+  {{- $pinned = $sorted }}
+{{- end }}
+{{- return ($pinned | append $normal) }}

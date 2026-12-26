@@ -1,0 +1,15 @@
+{{- /* has-front-matter.html — 判定页面源文件是否含 front matter
+     入参 = 页面对象；返回布尔值（true = 含 front matter）。
+     读取原始文件首段，trim 后前缀为 --- / +++ / { 视为含 front matter；
+     .File 为 nil（非内容页）、文件不存在或读取异常时保守返回 true，避免误过滤。 */}}
+{{- $has := true }}
+{{- with .File }}
+  {{- $raw := os.ReadFile .Filename }}
+  {{- if $raw }}
+    {{- $head := trim $raw "\r\n\t " }}
+    {{- if not (or (strings.HasPrefix $head "---") (strings.HasPrefix $head "+++") (strings.HasPrefix $head "{")) }}
+      {{- $has = false }}
+    {{- end }}
+  {{- end }}
+{{- end }}
+{{- return $has }}

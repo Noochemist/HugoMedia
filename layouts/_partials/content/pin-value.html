@@ -1,0 +1,16 @@
+{{- /* pin-value.html — 返回文章的有效置顶信息
+     入参 = 页面；返回 = dict{pinned: bool, all: bool, value: number}。
+     pinned = 是否置顶（本页声明 pin，或本页/任一语言关联文章声明 pin_all）；
+     all    = 是否经 pin_all 全语言置顶（本页或任一语言关联文章声明 pin_all），供徽标样式区分本语言置顶；
+     value  = 有效置顶值 = min(本页 pin, 本页及各语言关联文章 pin_all)。 */}}
+{{- $pinned := false }}
+{{- $all := false }}
+{{- $value := 0 }}
+{{- if isset .Params "pin" }}{{ $pinned = true }}{{ $value = .Params.pin }}{{ end }}
+{{- range .AllTranslations }}
+  {{- if isset .Params "pin_all" }}
+    {{- $all = true }}
+    {{- if or (not $pinned) (lt .Params.pin_all $value) }}{{ $pinned = true }}{{ $value = .Params.pin_all }}{{ end }}
+  {{- end }}
+{{- end }}
+{{- return (dict "pinned" $pinned "all" $all "value" $value) }}

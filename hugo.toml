@@ -169,6 +169,10 @@ theme = "."
 
   # ── 功能开关 ────────────────────────────────────────────
   [params.features]
+    requireFrontMatter = true  # 为 true 时忽略所有不含 front matter 的 Markdown 文章（列表与 RSS 均不出现）
+    # 文章置顶：在文章 Front Matter 中声明数字变量 `pin`（如 `pin: 1`），值越小文章排序越靠前；
+    # 声明 `pin_all`（如 `pin_all: 1`）则该文章在各语言下的关联文章一并置顶（值语义同 `pin`）。
+    # 置顶文章排在本分类/首页最前，并在文章卡片右上角显示 pinned 徽标。无需开关，文章声明即生效。
     darkMode      = true     # 暗黑模式切换
     spa           = true     # SPA 无刷新导航 (swup)
     search        = true     # 站内搜索 (Pagefind / 本地索引)

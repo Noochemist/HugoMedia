@@ -98,3 +98,5 @@
   other = "Next"
 [toTop]
   other = "Back to top"
+[pinned]
+  other = "Pinned"
