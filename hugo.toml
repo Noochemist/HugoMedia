@@ -15,6 +15,12 @@ baseURL = "https://example.org/"
 # 说明：语言键 zh-hans / en 即生成路径与 <html lang> 依据，无需再设 locale。
 defaultContentLanguage = "zh-hans"
 
+# 注意：theme = "." 表示本目录即主题（主题仓库场景）。
+# 若此配置放在 exampleSite 中，需改为真实主题名，例如 theme = "HugoMedia"。
+# 必须置于顶层（任何 [table] 段之外）：若落在 [languages.xx] 等表内会被当作
+# 子键（如 languages.en.params.theme），Hugo 读不到顶层 theme 导致主题加载失效。
+theme = "."
+
 [languages]
   [languages.zh-hans]
     title        = "My HugoMedia Blog"
@@ -31,9 +37,6 @@ defaultContentLanguage = "zh-hans"
     [languages.en.params]
       shortLabel = "En"
     # 扩展更多语言：追加一个 [languages.xx] 块 + 对应 contentDir 即可
-# 注意：theme = "." 表示本目录即主题（主题仓库场景）。
-# 若此配置放在 exampleSite 中，需改为真实主题名，例如 theme = "HugoMedia"。
-theme = "."
 
 # ───────────────────────────────────────────────────────────
 # 菜单与导航（Hugo 原生 [[menu.main]]）

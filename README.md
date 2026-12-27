@@ -4,9 +4,9 @@
 
 > HugoMedia = Hugo + Social Media: a Hugo theme centred on social-platform visual languages — five languages (zh-hans / en / ja / ko / vi) out of the box, and five switchable platform styles: `xhs`, `zhihu`, `wechat`, `medium`, `quora`. Switching styles is a one-parameter change.
 
-> **状态 / Status**：`xhs` 风格与全部功能模块已实现（多语言、SPA、暗黑、目录、阅读时间、语法高亮/复制、KaTeX、Mermaid、Pagefind 搜索与高亮、评论、社交、分享、分页 + 双向无限滚动、无障碍、打印）。`zhihu` / `wechat` / `medium` / `quora` 为骨架——配置与 CSS 已预置，模板待接线。
+> **状态 / Status**：`xhs` 风格与全部功能模块已实现（多语言、SPA、暗黑、目录、阅读时间、语法高亮/复制、KaTeX、Mermaid、Pagefind 搜索与高亮、评论、社交、分享、分页 + 双向无限滚动、文章置顶 pin / pin_all、强制 front matter、无障碍、打印）。`zhihu` / `wechat` / `medium` / `quora` 为骨架——配置与 CSS 已预置，模板待接线。
 
-> Status: the `xhs` style and all feature modules are implemented (multilingual, SPA, dark mode, TOC, reading time, syntax highlighting/copy, KaTeX, Mermaid, Pagefind search & hit highlighting, comments, social, share, pagination + bidirectional infinite scroll, accessible, print). The other four styles are scaffolds — config & CSS pre-loaded, templates pending.
+> Status: the `xhs` style and all feature modules are implemented (multilingual, SPA, dark mode, TOC, reading time, syntax highlighting/copy, KaTeX, Mermaid, Pagefind search & hit highlighting, comments, social, share, pagination + bidirectional infinite scroll, article pinning via pin / pin_all, require front matter, accessible, print). The other four styles are scaffolds — config & CSS pre-loaded, templates pending.
 
 ---
 
@@ -159,6 +159,30 @@ npx pagefind --site public
 
 [params.features]
   infiniteScroll = true
+```
+
+### 文章置顶 / Article Pinning
+
+文章 Front Matter 声明数字变量 `pin`（如 `pin: 1`），值越小排序越靠前；声明 `pin` 的文章整体排在未声明文章之前，未声明者维持默认日期降序。`pin_all` 让该文章在各语言下的关联文章一并置顶——有效置顶值取本页 `pin` 与本页及各语言关联文章 `pin_all` 中的最小值。置顶文章在卡片右上角显示 pinned 徽标，无需开关、文章声明即生效。
+
+Declare a numeric `pin` in front matter (smaller value ranks higher) to pin an article above unpinned ones; unpinned posts keep the default date-descending order. `pin_all` extends the pinning to the article's translations across all languages — the effective pin value is the minimum of the page's own `pin` and the `pin_all` of the page and its translations. Pinned articles show a pinned badge at the card's top-right corner. No switch needed — just declare it in front matter.
+
+```yaml
+# front matter
+title: "置顶文章"
+pin: 1       # 本语言置顶 / pin in this language
+pin_all: 1   # 各语言关联文章一并置顶 / also pin translations
+```
+
+### 强制 front matter / Require Front Matter
+
+`[params.features]` 的 `requireFrontMatter` 开关：为 `true` 时，列表页与 RSS 忽略所有不含 front matter 的 Markdown 文章（以文章是否声明 `title` 为准）。默认 `false`。
+
+The `requireFrontMatter` switch under `[params.features]`: when `true`, list pages and RSS ignore all Markdown posts without front matter (a post counts as having front matter when it declares a `title`). Defaults to `false`.
+
+```toml
+[params.features]
+  requireFrontMatter = true
 ```
 
 ## 规划 / Roadmap
