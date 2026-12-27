@@ -1,15 +1,11 @@
-{{- /* has-front-matter.html — 判定页面源文件是否含 front matter
+{{- /* has-front-matter.html — 判定页面是否声明 front matter（以 title 字段为准）
      入参 = 页面对象；返回布尔值（true = 含 front matter）。
-     读取原始文件首段，trim 后前缀为 --- / +++ / { 视为含 front matter；
-     .File 为 nil（非内容页）、文件不存在或读取异常时保守返回 true，避免误过滤。 */}}
-{{- $has := true }}
-{{- with .File }}
-  {{- $raw := os.ReadFile .Filename }}
-  {{- if $raw }}
-    {{- $head := trim $raw "\r\n\t " }}
-    {{- if not (or (strings.HasPrefix $head "---") (strings.HasPrefix $head "+++") (strings.HasPrefix $head "{")) }}
-      {{- $has = false }}
-    {{- end }}
-  {{- end }}
+     读文章 vs 读标题的取舍：读原始文件（os.ReadFile 判 front matter 块）可精确且不受 cascade 影响，
+     但每文件至少一次 I/O；读 .Params.title 零 I/O（页面已解析进内存），但 title 理论上可被
+     cascade.params.title 注入——「不同文章级联同一标题」实际几乎不存在，故接受此风险，以
+     .Params.title 非空判定。注意：不可用 .Title，无 title 时 Hugo 以文件名兜底生成、恒非空。 */}}
+{{- $has := false }}
+{{- with .Params.title }}
+  {{- $has = true }}
 {{- end }}
 {{- return $has }}
