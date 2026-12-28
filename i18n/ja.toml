@@ -20,6 +20,20 @@
   other = "コレクション"
 [tags]
   other = "タグ"
+[diary]
+  other = "日記"
+[tutorial]
+  other = "教程"
+[noochemistry]
+  other = "煉心"
+[reading]
+  other = "読書"
+[art]
+  other = "絵画"
+[workout]
+  other = "筋骨"
+[secret]
+  other = "秘笈"
 
 # ── 共通 UI ──
 [languageSwitch]

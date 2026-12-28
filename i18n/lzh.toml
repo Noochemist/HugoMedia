@@ -21,6 +21,20 @@
   other = "合集"
 [tags]
   other = "標籤"
+[diary]
+  other = "日記"
+[tutorial]
+  other = "教程"
+[noochemistry]
+  other = "煉心"
+[reading]
+  other = "讀書"
+[art]
+  other = "畫畫"
+[workout]
+  other = "筋骨"
+[secret]
+  other = "祕笈"
 
 # ── 通用 UI ──
 [languageSwitch]

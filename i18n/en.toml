@@ -20,6 +20,20 @@
   other = "Collections"
 [tags]
   other = "Tags"
+[diary]
+  other = "Diary"
+[tutorial]
+  other = "Tutorial"
+[noochemistry]
+  other = "Noochemistry"
+[reading]
+  other = "Reading"
+[art]
+  other = "Art"
+[workout]
+  other = "Workout"
+[secret]
+  other = "Secret"
 
 # ── Common UI ──
 [languageSwitch]

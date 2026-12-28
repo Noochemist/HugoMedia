@@ -103,6 +103,48 @@ theme = "."
   pageRef    = "/coding"
   weight     = 35
 
+[[menu.main]]
+  identifier = "diary"
+  name       = "diary"
+  pageRef    = "/diary"
+  weight     = 70
+
+[[menu.main]]
+  identifier = "tutorial"
+  name       = "tutorial"
+  pageRef    = "/tutorial"
+  weight     = 80
+
+[[menu.main]]
+  identifier = "noochemistry"
+  name       = "noochemistry"
+  pageRef    = "/noochemistry"
+  weight     = 90
+
+[[menu.main]]
+  identifier = "reading"
+  name       = "reading"
+  pageRef    = "/reading"
+  weight     = 100
+
+[[menu.main]]
+  identifier = "art"
+  name       = "art"
+  pageRef    = "/art"
+  weight     = 110
+
+[[menu.main]]
+  identifier = "workout"
+  name       = "workout"
+  pageRef    = "/workout"
+  weight     = 120
+
+[[menu.main]]
+  identifier = "secret"
+  name       = "secret"
+  pageRef    = "/secret"
+  weight     = 130
+
 # ───────────────────────────────────────────────────────────
 # 输出格式
 # ───────────────────────────────────────────────────────────

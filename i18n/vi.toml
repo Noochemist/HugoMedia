@@ -20,6 +20,20 @@
   other = "Bộ sưu tập"
 [tags]
   other = "Nhãn"
+[diary]
+  other = "Nhật ký"
+[tutorial]
+  other = "Hướng dẫn"
+[noochemistry]
+  other = "Luyện tâm"
+[reading]
+  other = "Đọc sách"
+[art]
+  other = "Vẽ tranh"
+[workout]
+  other = "Gân cốt"
+[secret]
+  other = "Bí kíp"
 
 # ── UI chung ──
 [languageSwitch]

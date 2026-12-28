@@ -20,6 +20,20 @@
   other = "컬렉션"
 [tags]
   other = "태그"
+[diary]
+  other = "일기"
+[tutorial]
+  other = "튜토리얼"
+[noochemistry]
+  other = "연심"
+[reading]
+  other = "독서"
+[art]
+  other = "그림"
+[workout]
+  other = "근골"
+[secret]
+  other = "비급"
 
 # ── 공통 UI ──
 [languageSwitch]
