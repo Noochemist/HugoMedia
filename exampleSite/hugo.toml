@@ -69,12 +69,12 @@ defaultContentLanguage = 'zh-hans'
     weight     = 5
     [languages.vi.params]
       shortLabel = '越'
-  [languages.zh-lit]
+  [languages.lzh]
     title      = 'HugoMedia'
-    contentDir = 'content/zh-lit'
+    contentDir = 'content/lzh'
     label      = '文言'
     weight     = 6
-    [languages.zh-lit.params]
+    [languages.lzh.params]
       shortLabel = '文'
 
 # 主题通过 npm 依赖（swup / KaTeX / Mermaid 等）供 Hugo js.Build 打包，
