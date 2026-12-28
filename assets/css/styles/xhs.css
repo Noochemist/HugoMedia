@@ -629,6 +629,37 @@ body.is-page #xhs-sidenav-main { display: none; }
   gap: 0.75rem;
   background: linear-gradient(135deg,#a1c4fd,#c2e9fb);
 }
+/* 无封面卡片 5 色循环：浅色主题按网格顺序循环，暗色主题经 :not([data-theme='dark']) 排除故不循环 */
+
+
+/* :root:not([data-theme='dark']) .xhs-grid > .xhs-card:nth-child(5n+1) .xhs-text-cover { background: linear-gradient(135deg,rgba(255,154,158,0.85),rgba(250,208,196,0.85)); }
+:root:not([data-theme='dark']) .xhs-grid > .xhs-card:nth-child(5n+2) .xhs-text-cover { background: linear-gradient(135deg,rgba(132,250,176,0.85),rgba(143,211,244,0.85)); }
+:root:not([data-theme='dark']) .xhs-grid > .xhs-card:nth-child(5n+3) .xhs-text-cover { background: linear-gradient(135deg,rgba(246,211,101,0.85),rgba(253,160,133,0.85)); }
+:root:not([data-theme='dark']) .xhs-grid > .xhs-card:nth-child(5n+4) .xhs-text-cover { background: linear-gradient(135deg,rgba(67,233,123,0.85),rgba(56,249,215,0.85)); }
+:root:not([data-theme='dark']) .xhs-grid > .xhs-card:nth-child(5n+5) .xhs-text-cover { background: linear-gradient(135deg,rgba(253,219,146,0.85),rgba(209,242,165,0.85)); } */
+
+
+/* 日系清新色 */
+/* :root:not([data-theme='dark']) .xhs-grid > .xhs-card:nth-child(5n+1) .xhs-text-cover { background: linear-gradient(135deg,rgba(197,221,235,0.85),rgba(217,232,239,0.85)); }
+:root:not([data-theme='dark']) .xhs-grid > .xhs-card:nth-child(5n+2) .xhs-text-cover { background: linear-gradient(135deg,rgba(196,226,210,0.85),rgba(216,233,216,0.85)); }
+:root:not([data-theme='dark']) .xhs-grid > .xhs-card:nth-child(5n+3) .xhs-text-cover { background: linear-gradient(135deg,rgba(240,208,213,0.85),rgba(243,223,218,0.85)); }
+:root:not([data-theme='dark']) .xhs-grid > .xhs-card:nth-child(5n+4) .xhs-text-cover { background: linear-gradient(135deg,rgba(214,208,234,0.85),rgba(229,221,240,0.85)); }
+:root:not([data-theme='dark']) .xhs-grid > .xhs-card:nth-child(5n+5) .xhs-text-cover { background: linear-gradient(135deg,rgba(242,227,185,0.85),rgba(245,235,208,0.85)); } */
+
+/* 无封面卡片 5 色循环：Editorial Paper（浅色杂志感） */
+/* :root:not([data-theme='dark']) .xhs-grid > .xhs-card:nth-child(5n+1) .xhs-text-cover { background: linear-gradient(135deg,rgba(244,214,204,0.92),rgba(235,224,236,0.92)); }
+:root:not([data-theme='dark']) .xhs-grid > .xhs-card:nth-child(5n+2) .xhs-text-cover { background: linear-gradient(135deg,rgba(213,229,239,0.92),rgba(227,238,233,0.92)); }
+:root:not([data-theme='dark']) .xhs-grid > .xhs-card:nth-child(5n+3) .xhs-text-cover { background: linear-gradient(135deg,rgba(245,232,199,0.92),rgba(242,216,196,0.92)); }
+:root:not([data-theme='dark']) .xhs-grid > .xhs-card:nth-child(5n+4) .xhs-text-cover { background: linear-gradient(135deg,rgba(221,234,214,0.92),rgba(205,227,225,0.92)); }
+:root:not([data-theme='dark']) .xhs-grid > .xhs-card:nth-child(5n+5) .xhs-text-cover { background: linear-gradient(135deg,rgba(232,226,244,0.92),rgba(216,226,242,0.92)); } */
+
+/* 无封面卡片 5 色循环：Glassy Candy（通透莫兰迪） */
+:root:not([data-theme='dark']) .xhs-grid > .xhs-card:nth-child(5n+1) .xhs-text-cover { background: linear-gradient(135deg,rgba(255,182,193,0.78),rgba(255,224,204,0.78)); }
+:root:not([data-theme='dark']) .xhs-grid > .xhs-card:nth-child(5n+2) .xhs-text-cover { background: linear-gradient(135deg,rgba(162,210,255,0.76),rgba(189,224,254,0.76)); }
+:root:not([data-theme='dark']) .xhs-grid > .xhs-card:nth-child(5n+3) .xhs-text-cover { background: linear-gradient(135deg,rgba(255,214,165,0.80),rgba(255,243,176,0.80)); }
+:root:not([data-theme='dark']) .xhs-grid > .xhs-card:nth-child(5n+4) .xhs-text-cover { background: linear-gradient(135deg,rgba(168,230,207,0.78),rgba(212,243,226,0.78)); }
+:root:not([data-theme='dark']) .xhs-grid > .xhs-card:nth-child(5n+5) .xhs-text-cover { background: linear-gradient(135deg,rgba(202,195,248,0.76),rgba(240,214,245,0.76)); }
+
 .xhs-text-cover__title {
   font-family: var(--font-title);
   font-size: var(--text-xl);
