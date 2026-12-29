@@ -1,0 +1,5 @@
+{{- /* content/description.html — 解析文章描述
+     入参 = 页面对象；返回字符串（可能为空，由调用方自行回退到摘要）。
+     desc 是 description 的短别名：优先取 .Params.desc，回退到 .Description。 */}}
+{{- $d := .Params.desc | default .Description }}
+{{- return $d }}

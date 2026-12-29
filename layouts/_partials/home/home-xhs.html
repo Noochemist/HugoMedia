@@ -9,7 +9,7 @@
   <section>
     <div class="xhs-grid" data-infinite-grid>
       {{- range $pager.Pages }}
-        {{ partial "cards/card-xhs.html" . }}
+        {{ partial "cards/card-xhs.html" (dict "Page" . "ShowCat" true) }}
       {{- end }}
     </div>
     {{ partial "pagination.html" $pager }}

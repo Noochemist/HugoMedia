@@ -1,6 +1,6 @@
 {{- /* head/meta.html — SEO / OpenGraph / Twitter Card / Schema.org */}}
 {{- $title := cond .IsHome site.Title (printf "%s | %s" .Title site.Title) }}
-{{- $desc := .Description | default (.Summary | plainify | htmlUnescape | truncate 160) }}
+{{- $desc := (partial "content/description.html" .) | default (.Summary | plainify | htmlUnescape | truncate 160) }}
 {{- $meta := site.Params.meta | default dict }}
 {{- $siteAuthor := (site.Params.author | default dict).name | default site.Title }}
 {{- $pageAuthor := .Params.author }}

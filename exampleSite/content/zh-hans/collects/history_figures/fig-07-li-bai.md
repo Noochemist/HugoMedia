@@ -1,6 +1,8 @@
 ---
 title: "李白"
 author: "示例"
+desc: '诗仙李白'
+pin_all: 3
 date: 2026-10-07
 published: 2026-10-07
 tags: ["历史", "诗人"]

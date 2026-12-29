@@ -11,10 +11,10 @@
   --color-brand: var(--brand);
   --color-link: var(--link);
 
-  --card-radius: 10px;
+  --card-radius: 12px;
   --card-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
   --grid-cols: 5;
-  --grid-gap: 0.75rem;
+  --grid-gap: 1rem;
 
   /* 覆盖 base 背景为纯白 + 粉红软调 */
   --color-canvas: #ffffff;
@@ -280,11 +280,12 @@ body.style-xhs {
   border-radius: var(--card-radius);
   overflow: hidden;
   overflow-wrap: anywhere;
+  text-decoration: none;
   background: var(--color-surface);
   box-shadow: var(--card-shadow);
   transition: transform var(--duration) var(--ease);
 }
-.xhs-card:hover { transform: translateY(-2px); }
+.xhs-card:hover { transform: translateY(-2px); text-decoration: none; }
 /* ── 置顶徽标：固定在卡片右上角的小标签（声明 pin / pin_all 的文章）── */
 .xhs-pin {
   position: absolute;
@@ -343,13 +344,11 @@ body.style-xhs {
   height: 5.5rem;
   border-radius: var(--card-radius);
 }
-:root[data-view='list'] .xhs-text-cover__body { display: none; }
-:root[data-view='list'] .xhs-text-cover__title {
-  font-size: var(--text-sm);
-  color: var(--color-fg);
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
-}
+:root[data-view='list'] .xhs-text-cover__lead { display: none; }
+:root[data-view='list'] .xhs-text-cover__desc { display: none; }
+:root[data-view='list'] .xhs-text-cover--overlay { display: none; }
+:root[data-view='list'] .xhs-cover-cat { display: none; }
+:root[data-view='list'] .xhs-cover-meta { display: none; }
 :root[data-view='list'] .xhs-body {
   padding: 0;
   display: flex;
@@ -609,6 +608,7 @@ body.is-page #xhs-sidenav-main { display: none; }
   body.search-open .xhs-search-input { display: block; }
 }
 .xhs-cover {
+  position: relative;
   aspect-ratio: 3 / 4;
   background: var(--brand-soft);
   display: flex;
@@ -617,16 +617,53 @@ body.is-page #xhs-sidenav-main { display: none; }
   overflow: hidden;
 }
 .xhs-cover img { width: 100%; height: 100%; object-fit: cover; }
-/* 无封面图时以文字排版模拟封面：大号标题 + 节选正文居中，淡暖白渐变底（区别于"缺失占位"观感） */
+/* 封面左上角分类标签：面包屑 section 链（如「内容合集 · 成语故事」），半透明胶囊压图；
+   z-index 低于置顶徽标(2)，长分类文字与右上角置顶图标重叠时置于其下层 */
+.xhs-cover-cat {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 1;
+  max-width: calc(100% - 1rem);
+  padding: 0.15rem 0.45rem;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--color-surface) 15%, transparent);
+  color: color-mix(in srgb, var(--color-fg) 75%, transparent);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+/* 封面右下角元信息：字数·阅读时长 + ↗ 箭头，半透明胶囊，纯视觉可达性提示（整卡即链接） */
+.xhs-cover-meta {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.15rem 0.45rem;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--color-surface) 15%, transparent);
+  color: color-mix(in srgb, var(--color-fg-soft) 75%, transparent);
+  font-size: 0.6875rem;
+  line-height: 1.4;
+  pointer-events: none;
+}
+.xhs-cover-meta__arrow { flex: none; color: inherit; }
+/* 无封面图时以文字排版模拟封面：亮点（lead，大粗体）+ 描述/摘要（小常规），左对齐垂直居中 */
 .xhs-text-cover {
   width: 100%;
   height: 100%;
-  padding: 1rem 0.875rem;
+  padding: 1.375rem 1.25rem;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  gap: 0.75rem;
   background: linear-gradient(135deg,#a1c4fd,#c2e9fb);
 }
 /* 无封面卡片 5 色循环：浅色主题按网格顺序循环，暗色主题经 :not([data-theme='dark']) 排除故不循环 */
@@ -654,60 +691,101 @@ body.is-page #xhs-sidenav-main { display: none; }
 :root:not([data-theme='dark']) .xhs-grid > .xhs-card:nth-child(5n+5) .xhs-text-cover { background: linear-gradient(135deg,rgba(232,226,244,0.92),rgba(216,226,242,0.92)); } */
 
 /* 无封面卡片 5 色循环：Glassy Candy（通透莫兰迪） */
-:root:not([data-theme='dark']) .xhs-grid > .xhs-card:nth-child(5n+1) .xhs-text-cover { background: linear-gradient(135deg,rgba(255,182,193,0.78),rgba(255,224,204,0.78)); }
-:root:not([data-theme='dark']) .xhs-grid > .xhs-card:nth-child(5n+2) .xhs-text-cover { background: linear-gradient(135deg,rgba(162,210,255,0.76),rgba(189,224,254,0.76)); }
-:root:not([data-theme='dark']) .xhs-grid > .xhs-card:nth-child(5n+3) .xhs-text-cover { background: linear-gradient(135deg,rgba(255,214,165,0.80),rgba(255,243,176,0.80)); }
-:root:not([data-theme='dark']) .xhs-grid > .xhs-card:nth-child(5n+4) .xhs-text-cover { background: linear-gradient(135deg,rgba(168,230,207,0.78),rgba(212,243,226,0.78)); }
-:root:not([data-theme='dark']) .xhs-grid > .xhs-card:nth-child(5n+5) .xhs-text-cover { background: linear-gradient(135deg,rgba(202,195,248,0.76),rgba(240,214,245,0.76)); }
+:root:not([data-theme='dark']) .xhs-grid > .xhs-card:nth-child(5n+1) .xhs-text-cover:not(.xhs-text-cover--overlay) { background: linear-gradient(135deg,rgba(255,182,193,0.78),rgba(255,224,204,0.78)); }
+:root:not([data-theme='dark']) .xhs-grid > .xhs-card:nth-child(5n+2) .xhs-text-cover:not(.xhs-text-cover--overlay) { background: linear-gradient(135deg,rgba(162,210,255,0.76),rgba(189,224,254,0.76)); }
+:root:not([data-theme='dark']) .xhs-grid > .xhs-card:nth-child(5n+3) .xhs-text-cover:not(.xhs-text-cover--overlay) { background: linear-gradient(135deg,rgba(255,214,165,0.80),rgba(255,243,176,0.80)); }
+:root:not([data-theme='dark']) .xhs-grid > .xhs-card:nth-child(5n+4) .xhs-text-cover:not(.xhs-text-cover--overlay) { background: linear-gradient(135deg,rgba(168,230,207,0.78),rgba(212,243,226,0.78)); }
+:root:not([data-theme='dark']) .xhs-grid > .xhs-card:nth-child(5n+5) .xhs-text-cover:not(.xhs-text-cover--overlay) { background: linear-gradient(135deg,rgba(202,195,248,0.76),rgba(240,214,245,0.76)); }
 
-.xhs-text-cover__title {
+.xhs-text-cover__lead {
   font-family: var(--font-title);
   font-size: var(--text-xl);
   font-weight: 700;
   line-height: 1.35;
-  text-align: center;
+  text-align: left;
   color: var(--color-fg);
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.xhs-text-cover__body {
+.xhs-text-cover__desc {
+  margin-top: 0.5rem;
+  font-family: var(--font-body);
   font-size: var(--text-sm);
-  line-height: 1.7;
-  text-align: center;
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: left;
   color: var(--color-fg-soft);
   display: -webkit-box;
-  -webkit-line-clamp: 4;
+  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-@media (max-width: 768px) {
-  .xhs-text-cover__title { font-size: var(--text-base); }
-  .xhs-text-cover__body { font-size: var(--text-xs); }
+/* 有封面图时的叠加层：绝对定位盖在图片上（无整层遮罩，图片本身不受遮挡），
+   仅给文字加半透明底保证白字可读性 */
+.xhs-text-cover--overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: none;
 }
+
+.xhs-text-cover--overlay .xhs-text-cover__lead {
+  color: #ffffff;
+  /* 改用 max-height 截断：-webkit-line-clamp 会把行内 mark 块级化，导致 box-decoration-break
+     无法按行渲染文字底，故此处放弃省略号、以等行高做干净裁切（1.35 × 3 行） */
+  display: block;
+  max-height: 4.05em;
+  overflow: hidden;
+}
+.xhs-text-cover--overlay .xhs-text-cover__desc {
+  color: rgba(255, 255, 255, 0.92);
+  display: block;
+  max-height: 3em; /* 1.5 × 2 行 */
+  overflow: hidden;
+}
+/* 文字半透明底：box-decoration-break: clone 让背景按每行文字片段独立绘制，
+   行尾即背景结尾，而非整块矩形（须为行内元素） */
+.xhs-text-cover--overlay .xhs-text-cover__mark {
+  display: inline;
+  padding: 0.12em 0.4em;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.2);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* .xhs-text-cover--overlay .xhs-text-cover__lead {
+  color: rgba(0, 0, 0, 0.6);;
+  max-width: 100%;
+  padding: 0.2rem 0.45rem;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.2);
+}
+.xhs-text-cover--overlay .xhs-text-cover__desc {
+  color: rgba(0, 0, 0, 0.6);
+  max-width: 100%;
+  padding: 0.15rem 0.45rem;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.2);
+} */
+
 .xhs-body {
-  padding: 0.5rem 0.625rem 0.75rem;
+  padding: 0.625rem 0.875rem 0.75rem;
   display: grid;
-  gap: 0.375rem;
+  gap: 0.25rem;
 }
 .xhs-title {
   font-family: var(--font-title);
   font-weight: 600;
   font-size: var(--text-sm);
-  line-height: 1.35;
+  line-height: 1.4;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
   color: var(--color-fg);
-}
-.xhs-meta {
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
-  color: var(--color-fg-soft);
-  font-size: 0.75rem;
 }
 .xhs-avatar {
   width: 1.125rem;
@@ -720,7 +798,6 @@ body.is-page #xhs-sidenav-main { display: none; }
   font-size: 0.625rem;
   color: var(--brand);
 }
-.xhs-likes { margin-left: auto; }
 
 /* ── 详情页：目录固定正文左侧、评论在正文底部 ──── */
 .xhs-article {
@@ -992,15 +1069,9 @@ li.xhs-breadcrumb-section + li.xhs-breadcrumb-current span {
   background-color: var(--color-line);
   background: var(--color-surface);
 }
-/* 无封面文字排版的暗色适配：深底浅字，保证对比度 */
-:root[data-theme='dark'] .xhs-text-cover {
+/* 无封面文字排版的暗色适配：深底浅字，保证对比度（叠加层排除，避免盖住封面图） */
+:root[data-theme='dark'] .xhs-text-cover:not(.xhs-text-cover--overlay) {
   background: #262b33;
-}
-:root[data-theme='dark'] .xhs-text-cover__title {
-  color: var(--color-fg);
-}
-:root[data-theme='dark'] .xhs-text-cover__body {
-  color: var(--color-fg-soft);
 }
 :root[data-theme='dark'] .xhs-card:hover {
   box-shadow: var(--shadow-md);

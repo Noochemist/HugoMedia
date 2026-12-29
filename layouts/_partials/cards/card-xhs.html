@@ -1,38 +1,59 @@
 {{- /* 小红书文章卡片（首页网格 / section 列表共用）
-     结构：封面（图片 or 文字模拟）+ body（标题 + 摘要 + 作者行）
-     摘要 .xhs-card-desc 默认隐藏（网格视图保持首页观感），列表视图 (data-view="list") 时显示。
-     摘要纯文本处理：优先 Description，其次 Summary 去标签后截字，不含代码块/HTML。 */}}
-{{- $author := site.Params.author | default dict }}
-{{- $siteAuthorName := $author.name | default site.Title }}
-{{- $pageAuthor := .Params.author }}
-{{- $authorName := $siteAuthorName }}
-{{- if reflect.IsMap $pageAuthor }}{{ $authorName = $pageAuthor.name | default $siteAuthorName }}{{ else if $pageAuthor }}{{ $authorName = $pageAuthor }}{{ end }}
-{{- $summary := .Description | default ((.Summary | plainify | htmlUnescape) | truncate 150) }}
-{{- $pinInfo := partial "content/pin-value.html" . }}
-<a class="xhs-card" href="{{ .RelPermalink }}">
+     入参：dict "Page" . "ShowCat" bool
+     - ShowCat：是否在封面左上角展示分类标签（仅首页展示；section 页因已在分类中，无需重复标注）
+     结构：
+       封面（主信息，大字号）—— 左上角分类标签 + 图片/文字亮点（lead，默认标题）+ 描述/摘要（小字）+ 右下角「字数·阅读时长」与 ↗ 箭头
+       body（辅助信息，小字号）—— 文章标题（列表视图时额外显示摘要）
+     分类取自面包屑链中的 section 层级（剔除首页与当前文章），用「·」串联，如「内容合集 · 成语故事」。
+     亮点取 .Params.lead（默认回退标题）；描述取 .Params.desc（description 短别名）再回退摘要。
+     元信息与箭头为纯视觉提示，不单独成链接（整张卡片即链接）。
+     摘要 .xhs-card-desc 默认隐藏（网格视图保持封面观感），列表视图 (data-view="list") 时显示。 */}}
+{{- $page := .Page }}
+{{- $showCat := .ShowCat | default false }}
+{{- $description := partial "content/description.html" $page }}
+{{- $lead := $page.Params.lead | default $page.Title }}
+{{- $summary := $description | default (($page.Summary | plainify | htmlUnescape) | truncate 150) }}
+{{- $pinInfo := partial "content/pin-value.html" $page }}
+{{- $cover := $page.Resources.GetMatch "cover.*" }}
+{{- /* 分类链：仅在需要展示时计算，复用面包屑递归，剔除首页与当前文章，仅保留 section 层级标题 */}}
+{{- $cats := slice }}
+{{- if $showCat }}
+  {{- $chain := partial "page/breadcrumb-chain.html" $page }}
+  {{- $n := len $chain }}
+  {{- range $i, $item := $chain }}
+    {{- if and (gt $i 0) (lt $i (sub $n 1)) }}
+      {{- $cats = $cats | append $item.LinkTitle }}
+    {{- end }}
+  {{- end }}
+{{- end }}
+<a class="xhs-card" href="{{ $page.RelPermalink }}">
   {{- if $pinInfo.pinned }}
   <span class="xhs-pin{{ if $pinInfo.all }} xhs-pin--all{{ end }}" role="img" aria-label="{{ i18n "pinned" | default "置顶" }}" title="{{ i18n "pinned" | default "置顶" }}">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1z"/></svg>
   </span>
   {{- end }}
   <span class="xhs-cover">
-    {{- with .Resources.GetMatch "cover.*" }}
+    {{- with $cats }}
+    <span class="xhs-cover-cat">{{ delimit . " · " }}</span>
+    {{- end }}
+    {{- with $cover }}
       <img src="{{ .RelPermalink }}" alt="{{ .Title }}" width="{{ .Width }}" height="{{ .Height }}" loading="lazy">
-    {{- else }}
-      {{- $excerpt := .Description | default (.Content | plainify | htmlUnescape | truncate 60) }}
-      <span class="xhs-text-cover">
-        <span class="xhs-text-cover__title">{{ .Title }}</span>
-        <span class="xhs-text-cover__body">{{ $excerpt }}</span>
-      </span>
+    {{- end }}
+    <span class="xhs-text-cover{{ if $cover }} xhs-text-cover--overlay{{ end }}">
+      <span class="xhs-text-cover__lead">{{ if $cover }}<span class="xhs-text-cover__mark">{{ end }}{{ $lead }}{{ if $cover }}</span>{{ end }}</span>
+      {{- with $summary }}
+      <span class="xhs-text-cover__desc">{{ if $cover }}<span class="xhs-text-cover__mark">{{ end }}{{ . }}{{ if $cover }}</span>{{ end }}</span>
+      {{- end }}
+    </span>
+    {{- if site.Params.features.readingTime }}
+    <span class="xhs-cover-meta">
+      <span class="xhs-cover-meta__text">{{ $page.WordCount }} {{ i18n "words" | default "字" }} · {{ $page.ReadingTime }} {{ i18n "minutes" | default "分钟" }}</span>
+      <svg class="xhs-cover-meta__arrow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
+    </span>
     {{- end }}
   </span>
   <span class="xhs-body">
-    <span class="xhs-title">{{ .Title }}</span>
+    <span class="xhs-title">{{ $page.Title }}</span>
     <span class="xhs-card-desc">{{ $summary }}</span>
-    <span class="xhs-meta">
-      <span class="xhs-avatar">{{ substr $authorName 0 1 }}</span>
-      {{ $authorName }}
-      <span class="xhs-likes">♥ {{ .Params.likes | default 128 }}</span>
-    </span>
   </span>
 </a>
