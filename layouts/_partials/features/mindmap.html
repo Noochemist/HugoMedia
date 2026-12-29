@@ -1,0 +1,157 @@
+{{- /* features/mindmap.html — Markdown 思维导图，客户端渲染、按需加载。
+     不再全站无条件注入：loader 检测正文 #main-content 内存在 .markmap 容器才动态
+     appendChild 注入本地打包的 markmap-build.js（js.Build 产物，替代 unpkg CDN）。
+     动态注入天然避开 swup「容器内 <script> 不执行」限制；
+     DOMContentLoaded 首扫 + theme:content-replaced 随 SPA 换页重扫；
+     loaded 防重注入、onerror 复位允许重试；
+     渲染时读取主题 CSS 变量（随 data-theme 明暗切换）传入连线/节点配色。 */}}
+{{- $on := site.Params.features.mindmap | default false }}
+{{- if $on }}
+{{- $jsOpts := dict
+  "minify" (cond hugo.IsDevelopment false true)
+  "sourceMap" (cond hugo.IsDevelopment "linked" "none")
+}}
+{{- $markmapJs := "" }}
+{{- with resources.Get "js/vendor/markmap-build.js" }}
+  {{- with . | js.Build $jsOpts }}{{ $markmapJs = .RelPermalink }}{{ end }}
+{{- end }}
+<script>
+(function () {
+  var JS = '{{ $markmapJs | safeJS }}';
+  var loaded = false;
+  function hasMindmap() {
+    var el = document.getElementById('main-content');
+    return !!(el && el.querySelector('.markmap'));
+  }
+  // 读取主题 CSS 变量（随 data-theme 自动切换），得到当前明/暗下的连线/节点配色
+  function palette() {
+    var cs = getComputedStyle(document.documentElement);
+    function pick(name, fallback) {
+      var v = cs.getPropertyValue(name);
+      return (v && v.trim()) ? v.trim() : fallback;
+    }
+    return {
+      brand: pick('--color-brand', '#2563eb')
+    };
+  }
+  // 逐图工具栏：5 个纯图标按钮（收起全部/收起一级/复位/展开一级/展开全部），无文字避免 i18n
+  var ICONS = {
+    'collapse-all': '<polyline points="9.5 4 5 8 9.5 12"/><polyline points="13.5 4 9 8 13.5 12"/>',
+    'collapse-one': '<polyline points="10.5 4 6 8 10.5 12"/>',
+    'reset': '<circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="1.5" fill="currentColor" stroke="none"/>',
+    'expand-one': '<polyline points="5.5 4 10 8 5.5 12"/>',
+    'expand-all': '<polyline points="6.5 4 11 8 6.5 12"/><polyline points="2.5 4 7 8 2.5 12"/>'
+  };
+  function iconSvg(name) {
+    return '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[name] + '</svg>';
+  }
+  function hasChildren(node) {
+    return !!(node.children && node.children.length);
+  }
+  function walk(node, fn) {
+    fn(node);
+    (node.children || []).forEach(function (c) { walk(c, fn); });
+  }
+  function isFolded(node) {
+    return !!(node.payload && node.payload.fold);
+  }
+  function setFold(node, folded) {
+    node.payload = Object.assign({}, node.payload, { fold: folded ? 1 : 0 });
+  }
+  function refresh(mm) {
+    mm.renderData().then(function () { mm.fit(); });
+  }
+  function collapseAll(mm, root) {
+    walk(root, function (n) { if (n !== root && hasChildren(n) && !isFolded(n)) setFold(n, true); });
+    refresh(mm);
+  }
+  function expandAll(mm, root) {
+    walk(root, function (n) { if (n !== root && hasChildren(n) && isFolded(n)) setFold(n, false); });
+    refresh(mm);
+  }
+  function collapseOne(mm, root) {
+    var depth = -1;
+    walk(root, function (n) { if (n !== root && hasChildren(n) && !isFolded(n)) depth = Math.max(depth, n.state.depth); });
+    if (depth < 0) return;
+    walk(root, function (n) { if (n !== root && hasChildren(n) && !isFolded(n) && n.state.depth === depth) setFold(n, true); });
+    refresh(mm);
+  }
+  function expandOne(mm, root) {
+    var depth = Infinity;
+    walk(root, function (n) { if (n !== root && hasChildren(n) && isFolded(n)) depth = Math.min(depth, n.state.depth); });
+    if (depth === Infinity) return;
+    walk(root, function (n) { if (n !== root && hasChildren(n) && isFolded(n) && n.state.depth === depth) setFold(n, false); });
+    refresh(mm);
+  }
+  function resetView(mm) {
+    mm.fit();
+  }
+  var ACTIONS = [
+    { id: 'collapse-all', run: collapseAll },
+    { id: 'collapse-one', run: collapseOne },
+    { id: 'reset', run: resetView },
+    { id: 'expand-one', run: expandOne },
+    { id: 'expand-all', run: expandAll }
+  ];
+  function buildToolbar(box, mm, root) {
+    var bar = document.createElement('div');
+    bar.className = 'markmap-toolbar';
+    bar.setAttribute('role', 'toolbar');
+    ACTIONS.forEach(function (a) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.dataset.action = a.id;
+      btn.innerHTML = iconSvg(a.id);
+      btn.addEventListener('click', function () { a.run(mm, root); });
+      bar.appendChild(btn);
+    });
+    box.appendChild(bar);
+  }
+  function renderAll() {
+    if (!window.markmap) return;
+    var root = document.getElementById('main-content') || document;
+    var p = palette();
+    root.querySelectorAll('.markmap').forEach(function (box) {
+      if (box.__rendered) return;
+      var tpl = box.querySelector('script[type="text/template"]');
+      if (!tpl) return;
+      box.__rendered = true;
+      var md = tpl.textContent || '';
+      var data;
+      try {
+        // transform 返回 { root, features, ... }，Markmap 需要的是其中的 root 节点
+        data = new window.markmap.Transformer().transform(md).root;
+      } catch (e) {
+        return;
+      }
+      var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      box.appendChild(svg);
+      var mm = window.markmap.Markmap.create(svg, {
+        color: function () { return p.brand; },
+        paddingX: 0
+      }, data);
+      box.__markmap = mm;
+      box.__data = data;
+      buildToolbar(box, mm, data);
+    });
+  }
+  function load() {
+    loaded = true;
+    var s = document.createElement('script');
+    s.src = JS;
+    s.onload = function () { setTimeout(renderAll, 0); };
+    s.onerror = function () { loaded = false; };
+    document.head.appendChild(s);
+  }
+  function ensure() {
+    if (!hasMindmap()) return;
+    if (loaded) { renderAll(); } else { load(); }
+  }
+  function scan() { setTimeout(ensure, 0); }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', scan);
+  } else { scan(); }
+  document.addEventListener('theme:content-replaced', scan);
+})();
+</script>
+{{- end }}

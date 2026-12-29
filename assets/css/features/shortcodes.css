@@ -67,3 +67,49 @@
   width: 100%;
   border-radius: var(--radius-md);
 }
+
+/* 思维导图（mindmap 短代码）：容器占满正文内容区宽度，
+   内部 svg 以 100% 宽度 + 非零最小高度渲染，使 Markmap fit()
+   按正文宽度计算缩放；工具栏绝对定位在容器左下角，不随缩放平移 */
+.markmap {
+  position: relative;
+  margin: var(--space-6) 0;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.markmap > svg {
+  display: block;
+  width: 100%;
+  min-height: 400px;
+  height: auto;
+}
+.markmap-toolbar {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  z-index: 1;
+  display: flex;
+  gap: 4px;
+}
+.markmap-toolbar button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-fg);
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+.markmap-toolbar button:hover {
+  background: var(--color-line);
+}
+.markmap-toolbar svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}

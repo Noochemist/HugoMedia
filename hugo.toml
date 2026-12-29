@@ -228,6 +228,7 @@ theme = "."
     codeCopy      = true     # 代码块复制按钮
     math          = true     # KaTeX 数学公式 (客户端渲染)
     mermaid       = true     # Mermaid 图表 (客户端渲染)
+    mindmap       = true     # Markmap 思维导图 (客户端渲染)
     comments      = true     # 评论系统
     socialLinks   = true     # 社交链接
     i18n          = true     # 多语言切换（遍历 languages，支持任意多种）

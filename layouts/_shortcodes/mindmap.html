@@ -1,0 +1,8 @@
+{{- /* mindmap 短代码：以 Markdown 嵌套列表为输入，输出思维导图容器。
+     尖括号（{{< ... >}}）调用使 .Inner 保留原始 Markdown 源码（不 markdownify），
+     前端 features/mindmap.html loader 读取 <script type="text/template"> 内源码，
+     经 Markmap Transformer 转树数据后渲染为可交互 SVG。
+     注意：mindmap 内勿嵌套其它短代码。 */}}
+<div class="markmap">
+<script type="text/template">{{ .Inner }}</script>
+</div>

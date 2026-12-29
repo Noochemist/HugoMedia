@@ -13,6 +13,8 @@
     "@swup/preload-plugin": "^3.2.12",
     "@swup/scroll-plugin": "^4.0.0",
     "katex": "^0.16.11",
+    "markmap-lib": "^0.18.13",
+    "markmap-view": "^0.18.13",
     "mermaid": "^10.9.1",
     "swup": "^4.10.0"
   },

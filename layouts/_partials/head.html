@@ -42,7 +42,8 @@
 {{ partialCached "head/js.html" . }}
 {{- /* 客户端渲染特性（KaTeX/Mermaid）：按需 loader 须置于 swup 容器 #main-content 之外。
       swup 换页只替换容器内 HTML，内嵌 <script> 不会被执行；两特性由 features/katex.html、
-      features/mermaid.html 的 loader 检测正文有公式/图表才动态注入本地打包产物，
-      并以 script onload + theme:content-replaced 随 SPA 换页重渲染。 */}}
+      features/mermaid.html、features/mindmap.html 的 loader 检测正文有公式/图表/思维导图
+      才动态注入本地打包产物，并以 script onload + theme:content-replaced 随 SPA 换页重渲染。 */}}
 {{ partial "features/katex.html" . }}
 {{ partial "features/mermaid.html" . }}
+{{ partial "features/mindmap.html" . }}
