@@ -59,7 +59,8 @@ theme = "."
 #   icons/nav/{identifier}.svg            通用图标（所有风格共享），如 nav/home.svg
 #   icons/nav/{style}/{identifier}.svg    风格专属图标（如 nav/xhs/），
 #                                        缺失时自动回退 icons/nav/{identifier}.svg；
-#                                        两者均缺失时该导航项不显示图标。
+#   icons/nav/default.svg                 默认占位图标，前两者均缺失时使用，
+#                                        保证新增无图标菜单项也有统一占位图标。
 # ───────────────────────────────────────────────────────────
 [[menu.main]]
   identifier = "home"
