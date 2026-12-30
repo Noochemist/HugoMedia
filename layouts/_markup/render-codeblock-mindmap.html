@@ -1,0 +1,9 @@
+{{/* _markup/render-codeblock-mindmap.html 思维导图代码块渲染钩子
+   让 mindmap 也能像 mermaid 一样用围栏代码块书写（```mindmap ... ```）：
+   把围栏内 Markdown 嵌套列表原样包进 .markmap 容器，输出与短代码
+   {{< mindmap >}} 完全一致，由前端 features/mindmap.html 读取
+   <script type="text/template"> 源码转树后渲染为可交互 SVG。
+   围栏内只写 Markdown 列表（层级即父子关系），勿嵌套其它短代码。 */}}
+<div class="markmap">
+<script type="text/template">{{ .Inner }}</script>
+</div>
