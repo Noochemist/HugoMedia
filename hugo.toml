@@ -21,6 +21,10 @@ defaultContentLanguage = "zh-hans"
 # 子键（如 languages.en.params.theme），Hugo 读不到顶层 theme 导致主题加载失效。
 theme = "."
 
+# 注意：文章页四日期的「更新」字段使用自定义字段名 updated（而非 Hugo 预定义的 lastmod）——
+# lastmod 是 Hugo 日期字段、未声明时会被回退注入，导致多出「更新」日期；updated 无回退、
+# 未声明即空，故主题无需依赖 [frontmatter] 配置来纠正 lastmod 的映射。
+
 [languages]
   [languages.zh-hans]
     title        = "My HugoMedia Blog"

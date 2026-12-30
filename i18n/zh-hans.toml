@@ -114,3 +114,11 @@
   other = "回到顶部"
 [pinned]
   other = "置顶"
+[articleCreated]
+  other = "写作"
+[articleCompleted]
+  other = "完成"
+[articlePublished]
+  other = "发布"
+[articleUpdated]
+  other = "更新"

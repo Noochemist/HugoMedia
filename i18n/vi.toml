@@ -114,3 +114,11 @@
   other = "Lên đầu trang"
 [pinned]
   other = "Đã ghim"
+[articleCreated]
+  other = "Viết"
+[articleCompleted]
+  other = "Hoàn thành"
+[articlePublished]
+  other = "Đăng"
+[articleUpdated]
+  other = "Cập nhật"

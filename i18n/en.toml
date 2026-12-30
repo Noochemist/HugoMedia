@@ -114,3 +114,11 @@
   other = "Back to top"
 [pinned]
   other = "Pinned"
+[articleCreated]
+  other = "Written"
+[articleCompleted]
+  other = "Completed"
+[articlePublished]
+  other = "Published"
+[articleUpdated]
+  other = "Updated"

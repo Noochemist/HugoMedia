@@ -114,3 +114,11 @@
   other = "トップへ戻る"
 [pinned]
   other = "ピン留め"
+[articleCreated]
+  other = "執筆"
+[articleCompleted]
+  other = "完成"
+[articlePublished]
+  other = "公開"
+[articleUpdated]
+  other = "更新"

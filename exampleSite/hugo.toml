@@ -1,6 +1,10 @@
 baseURL = 'https://example.org/'
 theme = 'HugoMedia'
 defaultContentLanguage = 'zh-hans'
+# 文章页四日期中的「更新」字段刻意使用自定义字段名 updated，而非 Hugo 预定义的 lastmod：
+# lastmod 是 Hugo 的日期字段，未声明时会被 Hugo 按 [frontmatter].lastmod 映射链回退
+# 注入（如 date / modified），导致文章即使未声明也总是多出一个「更新」日期；updated 不被
+# Hugo 识别、无回退、未声明即空，故无需任何 [frontmatter] 配置。
 [pagination]
   pagerSize = 6
   path = 'page'

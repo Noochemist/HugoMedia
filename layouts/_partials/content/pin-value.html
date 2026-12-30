@@ -6,9 +6,9 @@
 {{- $pinned := false }}
 {{- $all := false }}
 {{- $value := 0 }}
-{{- if isset .Params "pin" }}{{ $pinned = true }}{{ $value = .Params.pin }}{{ end }}
+{{- if and (isset .Params "pin") (ne .Params.pin -1) }}{{ $pinned = true }}{{ $value = .Params.pin }}{{ end }}
 {{- range .AllTranslations }}
-  {{- if isset .Params "pin_all" }}
+  {{- if and (isset .Params "pin_all") (ne .Params.pin_all -1) }}
     {{- $all = true }}
     {{- if or (not $pinned) (lt .Params.pin_all $value) }}{{ $pinned = true }}{{ $value = .Params.pin_all }}{{ end }}
   {{- end }}

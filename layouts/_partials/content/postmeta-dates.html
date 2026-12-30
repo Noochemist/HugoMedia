@@ -1,0 +1,40 @@
+{{- /* postmeta-dates.html — 文章页 postmeta 的四日期片段
+     入参 = 页面；返回 = " · 标签 日期" 片段串（无日期时返回空串）。
+     四个日期变量 created / date / published / updated 分别表示写作 / 完成 / 发布 / 更新；
+     非空数量 ≤ 2 时按时间升序全部显示，≥ 3 时只显示最早与最晚两个。
+     非空检测统一走 .Params.<key>（空值 / 未声明均为 falsy，可被 with 跳过，与
+     has-front-matter.html 的 .Params.title 惯例一致）；取值上 date 用 .Date（Hugo
+     预定义、已类型化），created / published / updated 为自定义字段、原始值经
+     time.AsTime 转换。标签取自 i18n，日期沿用 :date_long 格式。
+     注意：「更新」刻意用自定义字段名 updated，而非 Hugo 预定义的 lastmod——lastmod
+     是 Hugo 日期字段，未声明时会被 Hugo 按 [frontmatter].lastmod 映射链回退注入
+     （如 date / modified），导致永远多出一个「更新」日期；updated 不被 Hugo 识别、
+     无回退、未声明即空，故无需任何 [frontmatter] 配置。 */}}
+{{- $p := . }}
+{{- $dates := slice }}
+{{- with $p.Params.created }}
+  {{- $t := time.AsTime . }}
+  {{- $dates = $dates | append (dict "label" (i18n "articleCreated" | default "写作") "t" $t "unix" $t.Unix) }}
+{{- end }}
+{{- with $p.Params.date }}
+  {{- $dates = $dates | append (dict "label" (i18n "articleCompleted" | default "完成") "t" $p.Date "unix" $p.Date.Unix) }}
+{{- end }}
+{{- with $p.Params.published }}
+  {{- $t := time.AsTime . }}
+  {{- $dates = $dates | append (dict "label" (i18n "articlePublished" | default "发布") "t" $t "unix" $t.Unix) }}
+{{- end }}
+{{- with $p.Params.updated }}
+  {{- $t := time.AsTime . }}
+  {{- $dates = $dates | append (dict "label" (i18n "articleUpdated" | default "更新") "t" $t "unix" $t.Unix) }}
+{{- end }}
+{{- $out := slice }}
+{{- $n := len $dates }}
+{{- if gt $n 0 }}
+  {{- $dates = sort $dates "unix" "asc" }}
+  {{- $shown := $dates }}
+  {{- if gt $n 2 }}{{ $shown = slice (index $dates 0) (index $dates (sub $n 1)) }}{{ end }}
+  {{- range $shown }}
+    {{- $out = $out | append (printf " · %s %s" .label (.t | time.Format ":date_long")) }}
+  {{- end }}
+{{- end }}
+{{- return (delimit $out "") }}

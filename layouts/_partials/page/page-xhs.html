@@ -23,7 +23,7 @@
     <h1 class="xhs-title-lg" data-pagefind-title>{{ .Title }}</h1>
     <p class="xhs-postmeta">
       <span class="xhs-avatar">{{ substr $authorName 0 1 }}</span>
-      {{ $authorName }} · {{ .Date | time.Format ":date_long" }}
+      {{ $authorName }}{{ partial "content/postmeta-dates.html" . }}
       {{- if site.Params.features.readingTime }} · {{ partial "features/reading.html" . | chomp }}{{ end }}
     </p>
     <div class="xhs-copy">{{ .Content }}</div>

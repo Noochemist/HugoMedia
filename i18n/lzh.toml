@@ -115,3 +115,11 @@
   other = "返回頂端"
 [pinned]
   other = "置頂"
+[articleCreated]
+  other = "撰"
+[articleCompleted]
+  other = "成"
+[articlePublished]
+  other = "刊"
+[articleUpdated]
+  other = "更"

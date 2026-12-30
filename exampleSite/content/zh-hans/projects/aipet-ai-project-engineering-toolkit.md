@@ -1,7 +1,7 @@
 ---
 title: "构建跨 Agent 的 AI 项目工程管理系统：AIPET 设计方案"
 date: 2026-12-06T21:43:00+08:00
-lastmod: 2026-12-06T21:43:00+08:00
+updated: 2026-12-06T21:43:00+08:00
 draft: true
 description: "探讨如何通过项目记忆、会话归档、Agent Rules、Skills、Hooks、知识库和 CI/CD，构建一套跨模型、跨 IDE 的 AI 项目工程管理体系。"
 slug: "ai-project-engineering-toolkit"

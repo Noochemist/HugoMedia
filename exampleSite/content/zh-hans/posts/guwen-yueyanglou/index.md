@@ -3,7 +3,6 @@ title: "《岳阳楼记》节选"
 author: 欧阳修
 lead: 先天下之忧而忧，后天下之乐而乐。
 desc: 千古名篇《岳阳楼记》
-
 date: 2026-11-16
 published: 2026-11-16
 tags: ["文言文", "风景", "mermaid"]
