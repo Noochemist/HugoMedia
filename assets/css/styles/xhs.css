@@ -286,6 +286,12 @@ body.style-xhs {
   transition: transform var(--duration) var(--ease);
 }
 .xhs-card:hover { transform: translateY(-2px); text-decoration: none; }
+/* 窄屏抽屉打开时点击文章卡片仅收抽屉（topbar.js 捕获阶段拦截跳转），
+   但移动端点按在 pointerdown 阶段即触发浏览器原生 tap 高亮闪烁，与「只收
+   抽屉」的语义不符；抽屉打开态关闭卡片原生 tap 高亮，避免按压残留高亮 */
+body.nav-drawer-open .xhs-card {
+  -webkit-tap-highlight-color: transparent;
+}
 /* ── 置顶徽标：固定在卡片右上角的小标签（声明 pin / pin_all 的文章）── */
 .xhs-pin {
   position: absolute;
@@ -424,10 +430,18 @@ body.is-page #xhs-sidenav-main { display: none; }
   color: var(--color-fg);
   cursor: pointer;
 }
-.xhs-menu-btn:hover,
 .xhs-menu-btn[aria-expanded='true'] {
   border-color: var(--brand);
   color: var(--brand);
+}
+/* :hover 仅在真实悬停设备（鼠标）生效：触屏点按会「粘住」:hover，抽屉经左滑
+   收起后按钮仍残留品牌色边框高亮（点击页面收起时因点按转移而自然清除，故无此
+   残留）。用 @media (hover:hover) and (pointer:fine) 屏蔽触屏粘滞 hover。 */
+@media (hover: hover) and (pointer: fine) {
+  .xhs-menu-btn:hover {
+    border-color: var(--brand);
+    color: var(--brand);
+  }
 }
 .xhs-menu-btn .menu-ico svg {
   width: 1.25em;

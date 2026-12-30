@@ -1,7 +1,14 @@
 
-{{- /* features/reading.html 阅读时间 / 字数统计 */}}
-<span class="post-reading" title="{{ .WordCount }} 字">
-  {{ .ReadingTime }} {{ i18n "minutes" | default "分钟" }} {{ i18n "readingTime" | default "阅读" }}
+{{- /* features/reading.html 阅读时间 / 字数统计
+      字数采用 countwords .Plain：CJK（中日韩）按单字计、空格分隔语言按词计，精确到字。
+      .FuzzyWordCount 实为 .WordCount（仅按空格分词，CJK 整段只算 1 词）向上取整到百，
+      既低估 CJK 又只精确到百字，故弃用。
+      阅读时间随字数一并修正：Hugo 内置 .ReadingTime 同样依赖 .WordCount 而失真，
+      这里按其内置固定读速 265 字/分向上取整（div (n+264) 265 即 ceil(n/265)）。 */}}
+{{- $words := countwords .Plain }}
+{{- $minutes := div (add $words 264) 265 }}
+<span class="post-reading" title="{{ $words }} {{ i18n "words" | default "字" }}">
+  {{ $minutes }} {{ i18n "minutes" | default "分钟" }} {{ i18n "readingTime" | default "阅读" }}
   <span aria-hidden="true">·</span>
-  {{ .WordCount }} {{ i18n "words" | default "字" }}
+  {{ $words }} {{ i18n "words" | default "字" }}
 </span>
