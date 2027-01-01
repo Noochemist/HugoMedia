@@ -1,6 +1,6 @@
 ---
-categories:
-- Web 开发
+title: Swup 原理与用法：为 Hugo 网站实现 SPA 式页面切换
+author: GPT
 date: 2026-11-29
 description: 介绍 Swup 的工作原理、核心概念、基础用法以及如何将 Swup 4
   集成到 Hugo 主题中，实现流畅的页面切换体验。
@@ -11,7 +11,6 @@ tags:
 - Swup
 - JavaScript
 - CSS
-title: Swup 原理与用法：为 Hugo 网站实现 SPA 式页面切换
 ---
 
 # Swup 原理与用法：为 Hugo 网站实现 SPA 式页面切换
